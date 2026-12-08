@@ -84,14 +84,14 @@ document.getElementById("admissionForm").addEventListener("submit", function(eve
 </script>
 <script type="module" src="site.js"></script>
 <script>
-window.showSchoolSection = function(id) {
+window.showSchoolSection = function(id, fromBack = false) {
   const target = document.getElementById(id);
   if (!target) return;
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
   target.hidden = false;
   document.querySelectorAll('[data-section]').forEach(link => link.setAttribute('aria-expanded','false'));
   document.querySelectorAll('[data-section="' + id + '"]').forEach(link => link.setAttribute('aria-expanded','true'));
-  history.replaceState(null, '', '#' + id);
+  if (!fromBack) history.pushState({section:id}, '', '#' + id);
   target.scrollIntoView({behavior:'smooth', block:'start'});
 };
 document.addEventListener('click', function(event) {
@@ -99,7 +99,20 @@ document.addEventListener('click', function(event) {
   if (!link) return;
   event.preventDefault();
   window.showSchoolSection(link.getAttribute('data-section'));
-});</script>
+});
+window.addEventListener('popstate', function(event) {
+  if (event.state && event.state.section) {
+    window.showSchoolSection(event.state.section, true);
+  } else {
+    document.querySelectorAll('main section').forEach(section => section.hidden = true);
+    const home = document.getElementById('home-dashboard');
+    if (home) home.hidden = false;
+    document.querySelectorAll('[data-section]').forEach(link => link.setAttribute('aria-expanded','false'));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+});
+history.replaceState({home:true}, '', location.pathname + location.search);
+</script>
 
 <script>
 let installPrompt;
