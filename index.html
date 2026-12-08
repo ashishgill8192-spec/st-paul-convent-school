@@ -46,8 +46,9 @@ document.getElementById("admissionForm").addEventListener("submit", function(eve
     ["Address", "address"]
   ];
   const lines = fields.map(([label, id]) => label + ": " + (document.getElementById(id).value.trim() || "Not provided"));
-  const message = "Admission enquiry - St. Paul Convent School\\n\\n" + lines.join("\\n");
+  const message = "Admission enquiry - St. Paul Convent School\n\n" + lines.join("\n");
   window.open("https://wa.me/918192087415?text=" + encodeURIComponent(message), "_blank", "noopener");
 });
-</script>\n<script type="module" src="site.js"></script>
+</script>
+<script type="module" src="site.js"></script>
 </body></html>
