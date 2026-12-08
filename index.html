@@ -84,22 +84,23 @@ document.getElementById("admissionForm").addEventListener("submit", function(eve
 </script>
 <script type="module" src="site.js"></script>
 <script>
-document.querySelectorAll('[data-section]').forEach(link => {
-  link.addEventListener('click', event => {
-    event.preventDefault();
-    const targetId = link.dataset.section;
-    const target = document.getElementById(targetId);
-    if (!target) return;
-    document.querySelectorAll('main section').forEach(section => { section.hidden = true; });
-    document.getElementById('home-dashboard').hidden = true;
-    document.querySelectorAll('[data-section]').forEach(item => item.setAttribute('aria-expanded','false'));
-    target.hidden = false;
-    link.setAttribute('aria-expanded','true');
-    history.replaceState(null, '', '#' + targetId);
-    target.scrollIntoView({behavior:'smooth',block:'start'});
-  });
-});
-</script>
+document.addEventListener('click', function(event) {
+  const link = event.target.closest('[data-section]');
+  if (!link) return;
+  const id = link.getAttribute('data-section');
+  const section = document.getElementById(id);
+  if (!section) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  document.querySelectorAll('main section').forEach(el => { el.hidden = true; });
+  const dashboard = document.getElementById('home-dashboard');
+  if (dashboard) dashboard.hidden = true;
+  section.hidden = false;
+  document.querySelectorAll('[data-section]').forEach(el => el.setAttribute('aria-expanded', 'false'));
+  link.setAttribute('aria-expanded', 'true');
+  history.replaceState(null, '', '#' + id);
+  section.scrollIntoView({behavior: 'smooth', block: 'start'});
+}, true);</script>
 
 <script>
 let installPrompt;
