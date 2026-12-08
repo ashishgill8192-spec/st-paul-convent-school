@@ -7,7 +7,7 @@ const CLOUDINARY_CLOUD_NAME="lp8251sr";
 const CLOUDINARY_UNSIGNED_PRESET="PASTE_UNSIGNED_PRESET_NAME_HERE";
 const ADMIN_UID="NgCYxYpuhYhsuu9Nb7rz4GpMRwr1";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const $=id=>document.getElementById(id),status=m=>$("status").textContent=m;\nconst hasHindi=text=>/[\\u0900-\\u097F]/.test(text);
+const $=id=>document.getElementById(id),status=m=>$("status").textContent=m;\nconst hasHindi=text=>/[\u0900-\u097F]/.test(text);
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);status("Login successful.");}catch(e){status("Login failed: "+e.message)}};
 $("logout").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{if(user&&user.uid===ADMIN_UID){$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("who").textContent=user.email||"Admin";await refresh()}else{$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");if(user){await signOut(auth);status("This account is not authorized as school admin.")}}});
