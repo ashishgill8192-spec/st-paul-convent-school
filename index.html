@@ -84,6 +84,14 @@ document.getElementById("admissionForm").addEventListener("submit", function(eve
 </script>
 <script type="module" src="site.js"></script>
 <script>
+function returnToSchoolHome() {
+  document.querySelectorAll('main section').forEach(section => section.hidden = true);
+  const home = document.getElementById('home-dashboard');
+  if (home) home.hidden = false;
+  document.querySelectorAll('[data-section]').forEach(link => link.setAttribute('aria-expanded','false'));
+  history.replaceState({home:true}, '', location.pathname + location.search);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 window.showSchoolSection = function(id, fromBack = false) {
   const target = document.getElementById(id);
   if (!target) return;
@@ -92,7 +100,16 @@ window.showSchoolSection = function(id, fromBack = false) {
   document.querySelectorAll('[data-section]').forEach(link => link.setAttribute('aria-expanded','false'));
   document.querySelectorAll('[data-section="' + id + '"]').forEach(link => link.setAttribute('aria-expanded','true'));
   if (!fromBack) history.pushState({section:id}, '', '#' + id);
-  target.scrollIntoView({behavior:'smooth', block:'start'});
+  let back = target.querySelector('.section-home-button');
+  if (!back) {
+    back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'section-home-button';
+    back.textContent = '← Back to Home';
+    back.addEventListener('click', returnToSchoolHome);
+    target.insertBefore(back, target.firstChild);
+  }
+  target.scrollIntoView({behavior:'smooth',block:'start'});
 };
 document.addEventListener('click', function(event) {
   const link = event.target.closest('[data-section]');
@@ -104,15 +121,10 @@ window.addEventListener('popstate', function(event) {
   if (event.state && event.state.section) {
     window.showSchoolSection(event.state.section, true);
   } else {
-    document.querySelectorAll('main section').forEach(section => section.hidden = true);
-    const home = document.getElementById('home-dashboard');
-    if (home) home.hidden = false;
-    document.querySelectorAll('[data-section]').forEach(link => link.setAttribute('aria-expanded','false'));
-    window.scrollTo({top:0,behavior:'smooth'});
+    returnToSchoolHome();
   }
 });
-history.replaceState({home:true}, '', location.pathname + location.search);
-</script>
+history.replaceState({home:true}, '', location.pathname + location.search);</script>
 
 <script>
 let installPrompt;
