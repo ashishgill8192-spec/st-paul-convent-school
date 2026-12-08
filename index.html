@@ -16,7 +16,7 @@
   <img class="logo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="School logo">
   <div><p class="eyebrow">LEARN • GROW • SHINE</p><h1>St. Paul Convent School</h1><p>Providing Quality Education for Bright Futures</p></div>
 </header>
-<nav><a href="#about" data-section="about" aria-expanded="false">About</a><a href="#notices" data-section="notices" aria-expanded="false">Notices</a><a href="#admissions" data-section="admissions" aria-expanded="false">Admissions</a><a href="#fees" data-section="fees" aria-expanded="false">Fees</a><a href="#fee-payment" data-section="fee-payment" aria-expanded="false">Pay Fees</a><a href="#gallery" data-section="gallery" aria-expanded="false">Gallery</a><button type="button" id="installAppNav" class="nav-install">Install App</button><a href="admin.html">Admin</a></nav>
+<nav class="site-nav"><button type="button" id="menuToggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button><div id="navLinks" class="nav-links"><a href="#about" data-section="about" aria-expanded="false">About</a><a href="#notices" data-section="notices" aria-expanded="false">Notices</a><a href="#admissions" data-section="admissions" aria-expanded="false">Admissions</a><a href="#fees" data-section="fees" aria-expanded="false">Fees</a><a href="#fee-payment" data-section="fee-payment" aria-expanded="false">Pay Fees</a><a href="#gallery" data-section="gallery" aria-expanded="false">Gallery</a><button type="button" id="installAppNav" class="nav-install">Install App</button><a href="admin.html">Admin</a></div></nav>
 
 <main>
 <section id="home-dashboard" class="home-dashboard">
@@ -111,6 +111,19 @@ window.showSchoolSection = function(id, fromBack = false) {
   }
   target.scrollIntoView({behavior:'smooth',block:'start'});
 };
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+menuToggle.addEventListener('click', function() {
+  const open = navLinks.classList.toggle('menu-open');
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+});
+navLinks.addEventListener('click', function(event) {
+  if (event.target.closest('a')) {
+    navLinks.classList.remove('menu-open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }
+});
 document.addEventListener('click', function(event) {
   const link = event.target.closest('[data-section]');
   if (!link) return;
