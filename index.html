@@ -84,22 +84,19 @@ document.getElementById("admissionForm").addEventListener("submit", function(eve
 </script>
 <script type="module" src="site.js"></script>
 <script>
-document.querySelectorAll('nav a[data-section]').forEach(link => {
+document.querySelectorAll('[data-section]').forEach(link => {
   link.addEventListener('click', event => {
     event.preventDefault();
     const targetId = link.dataset.section;
     const target = document.getElementById(targetId);
-    const wasOpen = target && !target.hidden;
+    if (!target) return;
     document.querySelectorAll('main section').forEach(section => { section.hidden = true; });
-    document.querySelectorAll('nav a[data-section]').forEach(item => item.setAttribute('aria-expanded','false'));
-    if (target && !wasOpen) {
-      target.hidden = false;
-      link.setAttribute('aria-expanded','true');
-      history.replaceState(null, '', '#' + targetId);
-      target.scrollIntoView({behavior:'smooth',block:'start'});
-    } else {
-      history.replaceState(null, '', location.pathname);
-    }
+    document.getElementById('home-dashboard').hidden = true;
+    document.querySelectorAll('[data-section]').forEach(item => item.setAttribute('aria-expanded','false'));
+    target.hidden = false;
+    link.setAttribute('aria-expanded','true');
+    history.replaceState(null, '', '#' + targetId);
+    target.scrollIntoView({behavior:'smooth',block:'start'});
   });
 });
 </script>
@@ -109,7 +106,7 @@ let installPrompt;
 const installButton = document.getElementById("installApp");
 const installNavButton = document.getElementById("installAppNav");
 function startInstall() {
-  if (!installPrompt) { alert("Chrome ke ⋮ menu mein jaakar Install app ya Add to Home screen chuniye."); return; }
+  if (!installPrompt) { alert("Install prompt is not available in this browser. Chrome ke ⋮ menu mein jaakar Install app ya Add to Home screen chuniye. Agar app pehle se installed hai, toh yeh option dobara nahi dikhega."); return; }
   installPrompt.prompt();
   installPrompt.userChoice.then(() => { installPrompt = null; });
 }
