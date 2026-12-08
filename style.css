@@ -65,3 +65,17 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
 #school-navigation #schoolMenu>div{padding:6px 3px 1px!important}
 #school-navigation #schoolMenu>div>a{font-size:13px!important;padding:6px 5px!important;line-height:1.2!important}
 #school-navigation #schoolMenu>div>button{font-size:12px!important;padding:5px 8px!important;margin:5px 3px!important}
+
+/* Final clean compact menu */
+#school-navigation{display:block!important;background:#102b4a!important;padding:8px 5%!important}
+#school-navigation #schoolMenu{display:block!important;width:100%!important;max-width:300px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+#school-navigation #schoolMenu>summary{display:flex!important;align-items:center!important;gap:10px!important;list-style:none!important;cursor:pointer!important;color:#fff!important;font-size:16px!important;font-weight:700!important;padding:0!important;border:0!important;min-height:40px!important}
+#school-navigation #schoolMenu>summary::-webkit-details-marker{display:none!important}
+#school-navigation #schoolMenu>summary::marker{content:""!important}
+#school-navigation .school-menu-icon{display:flex!important;flex:0 0 34px!important;width:34px!important;height:34px!important;background:#1b4776!important;border-radius:8px!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:4px!important}
+#school-navigation .school-menu-icon i{display:block!important;width:18px!important;height:2px!important;background:#fff!important;border-radius:3px!important}
+#school-navigation .school-menu-title{font-size:16px!important;line-height:1.2!important}
+#school-navigation .school-menu-links{display:none!important;flex-direction:column!important;gap:0!important;padding:6px 0 0 44px!important}
+#school-navigation #schoolMenu[open] .school-menu-links{display:flex!important}
+#school-navigation .school-menu-links a{display:block!important;color:#fff!important;font-size:13px!important;font-weight:600!important;text-decoration:none!important;padding:6px 7px!important;border-bottom:1px solid #ffffff20!important}
+#school-navigation .school-menu-links .nav-install{align-self:flex-start!important;margin:6px 0!important;padding:6px 9px!important;font-size:12px!important}
