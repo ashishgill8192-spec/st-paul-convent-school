@@ -16,7 +16,11 @@
   <img class="logo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="School logo">
   <div><p class="eyebrow">LEARN • GROW • SHINE</p><h1>St. Paul Convent School</h1><p>Providing Quality Education for Bright Futures</p></div>
 </header>
-<nav class="site-nav"><details class="nav-menu"><summary class="menu-toggle" aria-label="Open school menu"><span></span><span></span><span></span></summary><div id="navLinks" class="nav-links"><a href="#about" data-section="about" aria-expanded="false">About</a><a href="#notices" data-section="notices" aria-expanded="false">Notices</a><a href="#admissions" data-section="admissions" aria-expanded="false">Admissions</a><a href="#fees" data-section="fees" aria-expanded="false">Fees</a><a href="#fee-payment" data-section="fee-payment" aria-expanded="false">Pay Fees</a><a href="#gallery" data-section="gallery" aria-expanded="false">Gallery</a><button type="button" id="installAppNav" class="nav-install">Install App</button><a href="admin.html">Admin</a></div></details></nav>
+<nav class="site-nav" style="display:block;padding:12px 5%;background:#102b4a">
+<button type="button" id="menuToggle" aria-label="Menu" aria-expanded="false" style="display:flex;width:50px;height:46px;background:#fff;border:0;border-radius:8px;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:8px">
+<span style="display:block;width:26px;height:3px;background:#173b67;border-radius:3px"></span><span style="display:block;width:26px;height:3px;background:#173b67;border-radius:3px"></span><span style="display:block;width:26px;height:3px;background:#173b67;border-radius:3px"></span></button>
+<div id="navLinks" style="display:none;flex-direction:column;gap:0;padding-top:10px">
+<a href="#about" data-section="about" style="color:white;padding:12px 8px;text-decoration:none;font-weight:bold">About</a><a href="#notices" data-section="notices" style="color:white;padding:12px 8px;text-decoration:none;font-weight:bold">Notices</a><a href="#admissions" data-section="admissions" style="color:white;padding:12px 8px;text-decoration:none;font-weight:bold">Admissions</a><a href="#fees" data-section="fees" style="color:white;padding:12px 8px;text-decoration:none;font-weight:bold">Fees</a><a href="#fee-payment" data-section="fee-payment" style="color:white;padding:12px 8px;text-decoration:none;font-weight:bold">Pay Fees</a><a href="#gallery" data-section="gallery" style="color:white;padding:12px 8px;text-decoration:none;font-weight:bold">Gallery</a><button type="button" id="installAppNav" class="nav-install" style="align-self:flex-start;margin:10px 0;padding:10px 14px">Install App</button><a href="admin.html" style="color:white;padding:12px 8px;text-decoration:none;font-weight:bold">Admin</a></div></nav>
 
 <main>
 <section id="home-dashboard" class="home-dashboard">
@@ -111,9 +115,15 @@ window.showSchoolSection = function(id, fromBack = false) {
   }
   target.scrollIntoView({behavior:'smooth',block:'start'});
 };
-const navMenu = document.querySelector('.nav-menu');
-document.getElementById('navLinks').addEventListener('click', function(event) {
-  if (event.target.closest('a')) navMenu.open = false;
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+menuToggle.addEventListener('click', function() {
+ const open = navLinks.style.display !== 'flex';
+ navLinks.style.display = open ? 'flex' : 'none';
+ menuToggle.setAttribute('aria-expanded', String(open));
+});
+navLinks.addEventListener('click', function(event) {
+ if (event.target.closest('a')) navLinks.style.display = 'none';
 });
 document.addEventListener('click', function(event) {
   const link = event.target.closest('[data-section]');
