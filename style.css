@@ -34,3 +34,14 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
 .nav-menu .nav-links a{display:block;padding:12px 8px;border-bottom:1px solid #ffffff24}
 .nav-menu .menu-toggle{display:flex;width:48px;height:44px;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:#fff;border:0;border-radius:8px;cursor:pointer}
 .nav-menu .menu-toggle span{display:block;width:24px;height:3px;background:#173b67;border-radius:3px}
+
+/* Dedicated school hamburger menu */
+#school-navigation{display:block!important;width:100%!important;padding:16px 5%!important;background:#102b4a!important;gap:0!important}
+#school-navigation #schoolMenu{display:block!important;width:100%!important;border:1px solid #31506f!important;border-radius:18px!important;padding:16px 18px!important;background:#102b4a!important}
+#school-navigation #schoolMenu>summary{display:flex!important;align-items:center!important;gap:18px!important;list-style:none!important;cursor:pointer!important;color:#fff!important;font-size:24px!important;font-weight:700!important;padding:4px 0 18px!important;border-bottom:1px solid #31506f!important}
+#school-navigation #schoolMenu>summary::-webkit-details-marker{display:none!important}
+#school-navigation #schoolMenu>summary::marker{content:""!important;font-size:0!important}
+#school-navigation #schoolMenu>div{display:none!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:16px 8px 4px!important}
+#school-navigation #schoolMenu[open]>div{display:flex!important}
+#school-navigation #schoolMenu>div>a{display:block!important;width:100%!important;color:#fff!important;padding:12px 10px!important;margin:0!important;text-decoration:none!important;font-weight:700!important;font-size:18px!important;line-height:1.4!important;border-bottom:1px solid #ffffff24!important}
+#school-navigation #schoolMenu>div>button{display:block!important}
