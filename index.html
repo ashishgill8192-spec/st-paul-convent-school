@@ -15,13 +15,13 @@
   <img class="logo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="School logo">
   <div><p class="eyebrow">LEARN • GROW • SHINE</p><h1>St. Paul Convent School</h1><p>Providing Quality Education for Bright Futures</p></div>
 </header>
-<nav><a href="#about">About</a><a href="#notices">Notices</a><a href="#admissions">Admissions</a><a href="#fees">Fees</a><a href="#fee-payment">Pay Fees</a><a href="#gallery">Gallery</a><a href="admin.html">Admin</a></nav>
+<nav><a href="#about" data-section="about" aria-expanded="false">About</a><a href="#notices" data-section="notices" aria-expanded="false">Notices</a><a href="#admissions" data-section="admissions" aria-expanded="false">Admissions</a><a href="#fees" data-section="fees" aria-expanded="false">Fees</a><a href="#fee-payment" data-section="fee-payment" aria-expanded="false">Pay Fees</a><a href="#gallery" data-section="gallery" aria-expanded="false">Gallery</a><a href="admin.html">Admin</a></nav>
 
 <main>
-<section id="about"><h2>Welcome</h2><p>We focus on quality education, holistic development and a safe learning environment.</p>
+<section id="about" hidden><h2>Welcome</h2><p>We focus on quality education, holistic development and a safe learning environment.</p>
 <div class="features"><span>Holistic Development</span><span>Safe Campus</span><span>CCTV Surveillance</span><span>Vehicle Facility</span></div></section>
-<section id="notices"><h2>Latest Notices</h2><div id="noticeList"><p>Loading notices…</p></div></section>
-<section id="admissions"><h2>Online Admission Enquiry</h2><p>Complete this form. Your enquiry details will open in WhatsApp for submission to the school.</p>
+<section id="notices" hidden><h2>Latest Notices</h2><div id="noticeList"><p>Loading notices…</p></div></section>
+<section id="admissions" hidden><h2>Online Admission Enquiry</h2><p>Complete this form. Your enquiry details will open in WhatsApp for submission to the school.</p>
 <form id="admissionForm" class="admission-form">
 <label for="studentName">Student name</label><input id="studentName" name="studentName" required maxlength="100">
 <label for="dob">Date of birth</label><input id="dob" name="dob" type="date" required>
@@ -32,9 +32,9 @@
 <label for="address">Full address</label><textarea id="address" name="address" rows="3" maxlength="500" required></textarea>
 <button class="btn" type="submit">Submit Admission Enquiry on WhatsApp</button>
 </form></section>
-<section id="fees"><h2>Monthly Fee Structure</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Monthly Fee</th></tr></thead><tbody>
+<section id="fees" hidden><h2>Monthly Fee Structure</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Monthly Fee</th></tr></thead><tbody>
 <tr><td>NC</td><td>₹600</td></tr><tr><td>LKG</td><td>₹700</td></tr><tr><td>UKG</td><td>₹800</td></tr><tr><td>Class 1</td><td>₹900</td></tr><tr><td>Class 2</td><td>₹1,000</td></tr><tr><td>Class 3</td><td>₹1,100</td></tr><tr><td>Class 4</td><td>₹1,200</td></tr><tr><td>Class 5</td><td>₹1,300</td></tr><tr><td>Class 6</td><td>₹1,400</td></tr><tr><td>Class 7</td><td>₹1,500</td></tr><tr><td>Class 8</td><td>₹1,600</td></tr></tbody></table></div><p>One-time registration fee: ₹4,500</p></section>
-<section id="fee-payment">
+<section id="fee-payment" hidden>
 <h2>Pay School Fees Online</h2>
 <p>Scan this PhonePe / UPI QR code to pay school fees.</p>
 <div style="max-width:340px;margin:16px auto;text-align:center">
@@ -45,7 +45,7 @@
 </div>
 <p class="hint">Please verify the school/merchant name and amount in your UPI app before confirming payment.</p>
 </section>
-<section id="gallery"><h2>School Gallery</h2><div id="galleryList" class="gallery"><p>Photos will appear here when published by the administrator.</p></div></section>
+<section id="gallery" hidden><h2>School Gallery</h2><div id="galleryList" class="gallery"><p>Photos will appear here when published by the administrator.</p></div></section>
 
 </main>
 <footer><strong>Principal: Mrs. S. Gill</strong><br>St. Paul Convent School<br>Admission enquiries: 8192087415<br><a href="admin.html">Administrator Login</a></footer>
@@ -68,6 +68,27 @@ document.getElementById("admissionForm").addEventListener("submit", function(eve
 });
 </script>
 <script type="module" src="site.js"></script>
+<script>
+document.querySelectorAll('nav a[data-section]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    const targetId = link.dataset.section;
+    const target = document.getElementById(targetId);
+    const wasOpen = target && !target.hidden;
+    document.querySelectorAll('main section').forEach(section => { section.hidden = true; });
+    document.querySelectorAll('nav a[data-section]').forEach(item => item.setAttribute('aria-expanded','false'));
+    if (target && !wasOpen) {
+      target.hidden = false;
+      link.setAttribute('aria-expanded','true');
+      history.replaceState(null, '', '#' + targetId);
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+    } else {
+      history.replaceState(null, '', location.pathname);
+    }
+  });
+});
+</script>
+
 <script>
 let installPrompt;
 const installButton = document.getElementById("installApp");
