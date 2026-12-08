@@ -145,6 +145,19 @@ window.addEventListener('popstate', function(event) {
 history.replaceState({home:true}, '', location.pathname + location.search);</script>
 
 <script>
+// Hide install controls only inside the installed PWA.
+function hideInstallControlsInApp() {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true;
+  if (!standalone) return;
+  document.getElementById('installAppNav')?.remove();
+  document.querySelector('.install-card')?.remove();
+}
+hideInstallControlsInApp();
+window.addEventListener('pageshow', hideInstallControlsInApp);
+window.matchMedia('(display-mode: standalone)').addEventListener?.('change', hideInstallControlsInApp);
+
 let installPrompt;
 const installButton = document.getElementById("installApp");
 const installNavButton = document.getElementById("installAppNav");
@@ -153,10 +166,10 @@ function startInstall() {
   installPrompt.prompt();
   installPrompt.userChoice.then(() => { installPrompt = null; });
 }
-installNavButton.addEventListener("click", startInstall);
+if (installNavButton) installNavButton.addEventListener("click", startInstall);
 window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installPrompt = event; });
-installButton.addEventListener("click", startInstall);
-window.addEventListener("appinstalled", () => { installButton.textContent = "App Installed"; installButton.disabled = true; });
+if (installButton) installButton.addEventListener("click", startInstall);
+window.addEventListener("appinstalled", () => { if (installButton) { installButton.textContent = "App Installed"; installButton.disabled = true; } hideInstallControlsInApp(); });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.error(err)));
 </script>
 </body></html>
