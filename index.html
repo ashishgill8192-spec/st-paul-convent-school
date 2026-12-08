@@ -29,6 +29,7 @@
 <a class="quick-card" href="#fee-payment" data-section="fee-payment"><span class="quick-icon">💳</span><strong>Pay School Fees</strong><small>UPI ID and payment QR code</small><span class="card-arrow">Pay fees →</span></a>
 <a class="quick-card" href="#gallery" data-section="gallery"><span class="quick-icon">📷</span><strong>School Gallery</strong><small>Photos and school activities</small><span class="card-arrow">View gallery →</span></a>
 <a class="quick-card" href="#about" data-section="about"><span class="quick-icon">🏫</span><strong>About School</strong><small>Our facilities and learning values</small><span class="card-arrow">Know more →</span></a>
+<div class="quick-card install-card"><span class="quick-icon">📲</span><strong>Install School App</strong><small>Add the school app to your phone home screen</small><button class="btn" id="installApp" type="button">Install App</button><span class="card-arrow">Quick access from your phone</span></div>
 </div>
 <div class="home-bottom"><span>✦</span><div><strong>Quality Education for Bright Futures</strong><p>Holistic development • Safe campus • Caring environment</p></div></div>
 </section>
@@ -106,9 +107,9 @@ document.querySelectorAll('nav a[data-section]').forEach(link => {
 <script>
 let installPrompt;
 const installButton = document.getElementById("installApp");
-window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installPrompt = event; installButton.hidden = false; });
-installButton.addEventListener("click", async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; installButton.hidden = true; });
-window.addEventListener("appinstalled", () => { installButton.hidden = true; });
+window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); installPrompt = event; });
+installButton.addEventListener("click", async () => { if (!installPrompt) { alert("Chrome menu (⋮) kholiye aur Install app ya Add to Home screen select kijiye."); return; } installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; });
+window.addEventListener("appinstalled", () => { installButton.textContent = "App Installed"; installButton.disabled = true; });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.error(err)));
 </script>
 </body></html>
