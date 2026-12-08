@@ -79,3 +79,14 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
 #school-navigation #schoolMenu[open] .school-menu-links{display:flex!important}
 #school-navigation .school-menu-links a{display:block!important;color:#fff!important;font-size:13px!important;font-weight:600!important;text-decoration:none!important;padding:6px 7px!important;border-bottom:1px solid #ffffff20!important}
 #school-navigation .school-menu-links .nav-install{align-self:flex-start!important;margin:6px 0!important;padding:6px 9px!important;font-size:12px!important}
+
+/* Smaller school menu */
+#school-navigation{padding:5px 5%!important}
+#school-navigation #schoolMenu{max-width:260px!important}
+#school-navigation #schoolMenu>summary{gap:8px!important;min-height:32px!important;font-size:13px!important}
+#school-navigation .school-menu-icon{flex-basis:27px!important;width:27px!important;height:27px!important;border-radius:6px!important;gap:3px!important}
+#school-navigation .school-menu-icon i{width:15px!important;height:1.5px!important}
+#school-navigation .school-menu-title{font-size:13px!important}
+#school-navigation .school-menu-links{padding:4px 0 0 35px!important}
+#school-navigation .school-menu-links a{font-size:11px!important;padding:4px 5px!important}
+#school-navigation .school-menu-links .nav-install{font-size:11px!important;padding:4px 7px!important;margin:4px 0!important}
