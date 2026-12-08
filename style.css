@@ -45,3 +45,13 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
 #school-navigation #schoolMenu[open]>div{display:flex!important}
 #school-navigation #schoolMenu>div>a{display:block!important;width:100%!important;color:#fff!important;padding:12px 10px!important;margin:0!important;text-decoration:none!important;font-weight:700!important;font-size:18px!important;line-height:1.4!important;border-bottom:1px solid #ffffff24!important}
 #school-navigation #schoolMenu>div>button{display:block!important}
+
+/* Compact school menu sizing */
+#school-navigation{padding:10px 5%!important}
+#school-navigation #schoolMenu{padding:10px 12px!important;border-radius:13px!important}
+#school-navigation #schoolMenu>summary{gap:12px!important;font-size:18px!important;padding:2px 0 10px!important}
+#school-navigation #schoolMenu>summary>span:first-child{width:42px!important;height:42px!important;border-radius:10px!important;gap:4px!important}
+#school-navigation #schoolMenu>summary>span:first-child i{width:21px!important;height:2px!important}
+#school-navigation #schoolMenu>div{padding:9px 5px 2px!important}
+#school-navigation #schoolMenu>div>a{font-size:15px!important;padding:8px 7px!important;line-height:1.3!important}
+#school-navigation #schoolMenu>div>button{font-size:14px!important;padding:7px 10px!important;margin:7px 5px!important}
