@@ -7,11 +7,11 @@ try{
  const snap=await getDocs(query(collection(db,"notices"),orderBy("createdAt","desc")));
  notices.innerHTML="";
  if(snap.empty) notices.innerHTML="<p>No notices published yet.</p>";
- snap.forEach(d=>{const n=d.data(),el=document.createElement("article");el.className="notice";const h=document.createElement("h3");h.textContent=n.title||"Notice";const p=document.createElement("p");p.textContent=n.body||"";const s=document.createElement("small");s.textContent=n.date||"";el.append(h,p,s);notices.append(el)});
+ snap.forEach(d=>{const n=d.data();if(/[\\u0900-\\u097F]/.test((n.title||"")+" "+(n.body||"")))return;const el=document.createElement("article");el.className="notice";const h=document.createElement("h3");h.textContent=n.title||"Notice";const p=document.createElement("p");p.textContent=n.body||"";const s=document.createElement("small");s.textContent=n.date||"";el.append(h,p,s);notices.append(el)});
 }catch(e){notices.textContent="Notices are temporarily unavailable.";}
 try{
  const snap=await getDocs(query(collection(db,"gallery"),orderBy("createdAt","desc")));
  gallery.innerHTML="";
  if(snap.empty) gallery.innerHTML="<p>No photos published yet.</p>";
- snap.forEach(d=>{const x=d.data();if(x.url){const img=document.createElement("img");img.src=x.url;img.alt=x.caption||"School photo";gallery.append(img)}});
+ snap.forEach(d=>{const x=d.data();if(x.url&&!/[\\u0900-\\u097F]/.test(x.caption||"")){const img=document.createElement("img");img.src=x.url;img.alt=x.caption||"School photo";gallery.append(img)}});
 }catch(e){gallery.textContent="Gallery is temporarily unavailable.";}
