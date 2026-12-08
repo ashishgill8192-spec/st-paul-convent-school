@@ -15,3 +15,15 @@ try{
  if(snap.empty) gallery.innerHTML="<p>No photos published yet.</p>";
  snap.forEach(d=>{const x=d.data();if(x.url&&!/[\u0900-\u097F]/.test(x.caption||"")){const img=document.createElement("img");img.src=x.url;img.alt=x.caption||"School photo";gallery.append(img)}});
 }catch(e){gallery.textContent="Gallery is temporarily unavailable.";}
+
+// Featured school campus photo added to the public gallery.
+const featuredCampusPhoto = document.createElement("figure");
+featuredCampusPhoto.className = "gallery-photo";
+const campusImg = document.createElement("img");
+campusImg.src = "data:image/jpeg;base64,DATA_PLACEHOLDER";
+campusImg.alt = "School campus pathway surrounded by trees and greenery";
+campusImg.loading = "lazy";
+const campusCaption = document.createElement("figcaption");
+campusCaption.textContent = "School Campus";
+featuredCampusPhoto.append(campusImg, campusCaption);
+gallery.prepend(featuredCampusPhoto);
