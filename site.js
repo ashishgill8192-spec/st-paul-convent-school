@@ -6,9 +6,9 @@ const notices=document.querySelector("#noticeList"), gallery=document.querySelec
 try{
  const snap=await getDocs(query(collection(db,"notices"),orderBy("createdAt","desc")));
  notices.innerHTML="";
- if(snap.empty) notices.innerHTML="<p>No notices published yet. / अभी कोई सूचना उपलब्ध नहीं है।</p>";
+ if(snap.empty) notices.innerHTML="<p>No notices published yet.</p>";
  snap.forEach(d=>{const n=d.data(),el=document.createElement("article");el.className="notice";const h=document.createElement("h3");h.textContent=n.title||"Notice";const p=document.createElement("p");p.textContent=n.body||"";const s=document.createElement("small");s.textContent=n.date||"";el.append(h,p,s);notices.append(el)});
-}catch(e){notices.textContent="Notices are temporarily unavailable. / सूचनाएँ अभी उपलब्ध नहीं हैं।";}
+}catch(e){notices.textContent="Notices are temporarily unavailable.";}
 try{
  const snap=await getDocs(query(collection(db,"gallery"),orderBy("createdAt","desc")));
  gallery.innerHTML="";
