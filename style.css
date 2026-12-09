@@ -121,3 +121,9 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
 @keyframes splash-blink{0%,100%{transform:scale(.8);opacity:.65}50%{transform:scale(1.2);opacity:1}}
 @keyframes splash-load{from{transform:translateX(-120%)}to{transform:translateX(300%)}}
 @media(prefers-reduced-motion:reduce){#appSplash *{animation:none!important;transition:none!important}}
+
+#appSplash{visibility:visible}
+#appSplash.splash-visible .splash-orbit{animation:splash-pop .9s cubic-bezier(.2,.8,.2,1) both}
+#appSplash.splash-visible .splash-school-name{animation:splash-rise .8s .15s both}
+#appSplash.splash-visible .splash-tagline{animation:splash-rise .8s .3s both}
+#appSplash.splash-visible .splash-progress span{animation:splash-load 2.1s ease-in-out forwards}
