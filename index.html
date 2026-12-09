@@ -38,8 +38,14 @@
    showSplash();
  })();
  </script>
+<script>
+function openSchoolLogo(){const viewer=document.getElementById('schoolLogoViewer');if(viewer){viewer.hidden=false;document.body.classList.add('logo-viewer-open');}}
+function closeSchoolLogo(){const viewer=document.getElementById('schoolLogoViewer');if(viewer){viewer.hidden=true;document.body.classList.remove('logo-viewer-open');}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();});
+</script>
 <header class="hero">
-  <img class="logo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="School logo">
+  <button type="button" class="logo-preview-trigger" aria-label="View school logo larger" onclick="openSchoolLogo()"><img class="logo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="School logo"></button>
+<div id="schoolLogoViewer" class="logo-viewer" role="dialog" aria-modal="true" aria-label="School logo preview" hidden onclick="closeSchoolLogo()"><button type="button" class="logo-viewer-close" aria-label="Close logo preview" onclick="event.stopPropagation();closeSchoolLogo()">×</button><img src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="St. Paul Convent School logo enlarged"></div>
   <div><p class="eyebrow">LEARN • GROW • SHINE</p><h1>St. Paul Convent School</h1><p>Providing Quality Education for Bright Futures</p></div>
 </header>
 <nav id="school-navigation" style="display:block!important;background:#102b4a!important;padding:10px 5%!important">
