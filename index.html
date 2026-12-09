@@ -179,10 +179,17 @@ function returnToSchoolHome() {
   window.scrollTo({top:0,behavior:'smooth'});
 }
 window.schoolUser = null;
+window.schoolAuthReady = false;
+window.pendingSchoolSection = null;
 window.showSchoolSection = function(id, fromBack = false) {
   const publicSections = new Set(["about","admissions"]);
   const protectedSections = new Set(["notices","fees","fee-payment","gallery"]);
-  if (protectedSections.has(id) && !window.schoolUser) {
+  if (protectedSections.has(id) && !window.schoolAuthReady) {
+    window.pendingSchoolSection = id;
+    id = "account-login";
+    const status = document.getElementById("parentLoginStatus");
+    if (status) status.textContent = "Account status check ho raha hai. Ek pal ruk kar dobara try karein.";
+  } else if (protectedSections.has(id) && !window.schoolUser) {
     id = "account-login";
     const status = document.getElementById("parentLoginStatus");
     if (status) status.textContent = "Is section ko dekhne ke liye parent/student login zaroori hai.";
