@@ -20,22 +20,24 @@
  </div>
  <script>
  (() => {
-   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-   if (!standalone) return;
-   const splash = document.getElementById('appSplash');
-   if (!splash) return;
-   splash.hidden = false;
-   document.body.classList.add('app-launching');
-   window.addEventListener('load', () => {
-     window.setTimeout(() => {
-       splash.classList.add('splash-hide');
-       document.body.classList.remove('app-launching');
-       window.setTimeout(() => splash.remove(), 650);
-     }, 2300);
-   }, { once: true });
+   const showSplash = () => {
+     const splash = document.getElementById('appSplash');
+     if (!splash || sessionStorage.getItem('schoolSplashShown') === '1') return;
+     sessionStorage.setItem('schoolSplashShown','1');
+     splash.hidden = false;
+     requestAnimationFrame(() => splash.classList.add('splash-visible'));
+     const finish = () => {
+       setTimeout(() => {
+         splash.classList.add('splash-hide');
+         setTimeout(() => splash.remove(), 700);
+       }, 2400);
+     };
+     if (document.readyState === 'complete') finish();
+     else window.addEventListener('load', finish, {once:true});
+   };
+   showSplash();
  })();
  </script>
-
 <header class="hero">
   <img class="logo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="School logo">
   <div><p class="eyebrow">LEARN • GROW • SHINE</p><h1>St. Paul Convent School</h1><p>Providing Quality Education for Bright Futures</p></div>
