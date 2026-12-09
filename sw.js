@@ -1,4 +1,10 @@
-const CACHE_NAME = "st-paul-school-v34";
+importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js");
+
+const CACHE_NAME = "st-paul-school-v35";
+
+firebase.initializeApp({apiKey:"AIzaSyCKGgwPGZVqITwin23eijvq57hucT7xPN4",authDomain:"st-paul-convent-school-1.firebaseapp.com",projectId:"st-paul-convent-school-1",storageBucket:"st-paul-convent-school-1.firebasestorage.app",messagingSenderId:"573074866235",appId:"1:573074866235:web:9dce65daa7021fadef5c1e"});
+const messaging = firebase.messaging();
 const APP_SHELL = ["./","./index.html","./style.css","./site.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))); self.clients.claim(); });
