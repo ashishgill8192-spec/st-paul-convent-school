@@ -123,8 +123,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <footer><strong>Principal: Mrs. S. Gill</strong><br>St. Paul Convent School<br>Admission enquiries: 8192087415<br><a href="admin.html">Administrator Login</a></footer>
 
 <script>
+const dobInput = document.getElementById("dob");
+function setDobMaximum() {
+  const now = new Date();
+  const localToday = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+  dobInput.max = localToday;
+  if (dobInput.value && dobInput.value > localToday) dobInput.value = "";
+}
+setDobMaximum();
+dobInput.addEventListener("change", setDobMaximum);
 document.getElementById("admissionForm").addEventListener("submit", function(event) {
   event.preventDefault();
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+  dobInput.max = today;
+  if (!dobInput.value || dobInput.value > today) {
+    event.preventDefault();
+    alert("Please select a valid date of birth. Future dates are not allowed.");
+    dobInput.value = "";
+    dobInput.focus();
+    return;
+  }
   const fields = [
     ["Student name", "studentName"],
     ["Date of birth", "dob"],
