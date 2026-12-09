@@ -96,7 +96,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <section id="admissions" hidden><h2>Online Admission Enquiry</h2><p>Complete this form. Your enquiry details will open in WhatsApp for submission to the school.</p>
 <form id="admissionForm" class="admission-form">
 <label for="studentName">Student name</label><input id="studentName" name="studentName" required maxlength="100">
-<label for="dob">Date of birth</label><input id="dob" name="dob" type="date" required>
+<label for="dob">Date of birth</label><input id="dob" name="dob" type="date" max="2026-12-09" required>
 <label for="classApplying">Class applying for</label><select id="classApplying" name="classApplying" required><option value="">Select class</option><option>NC</option><option>LKG</option><option>UKG</option><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option></select>
 <label for="parentName">Parent / Guardian name</label><input id="parentName" name="parentName" required maxlength="100">
 <label for="mobile">Mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required>
