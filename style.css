@@ -127,3 +127,13 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
 #appSplash.splash-visible .splash-school-name{animation:splash-rise .8s .15s both}
 #appSplash.splash-visible .splash-tagline{animation:splash-rise .8s .3s both}
 #appSplash.splash-visible .splash-progress span{animation:splash-load 2.1s ease-in-out forwards}
+
+/* Tap-to-enlarge school logo */
+.logo-preview-trigger{display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;border-radius:50%;cursor:zoom-in;flex:0 0 auto}
+.logo-preview-trigger:focus-visible{outline:3px solid #f2c653;outline-offset:4px}
+.logo-viewer[hidden]{display:none!important}
+.logo-viewer{position:fixed;inset:0;z-index:100000;background:rgba(4,14,29,.92);display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.logo-viewer>img{display:block;width:min(88vw,520px);height:auto;max-height:82vh;object-fit:contain;background:#fff;border-radius:18px;box-shadow:0 18px 60px #0008;animation:logo-view-pop .22s ease-out}
+.logo-viewer-close{position:absolute;top:20px;right:20px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#102f57;font-size:32px;line-height:1;cursor:pointer}
+body.logo-viewer-open{overflow:hidden}
+@keyframes logo-view-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
