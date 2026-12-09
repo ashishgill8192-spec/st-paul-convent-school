@@ -12,6 +12,30 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="appSplash" aria-label="St. Paul Convent School loading" hidden>
+  <div class="splash-orbit"><span class="splash-dot"></span><img src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="St. Paul Convent School logo"></div>
+  <div class="splash-school-name">St. Paul Convent School</div>
+  <div class="splash-tagline">LEARN <span>•</span> GROW <span>•</span> SHINE</div>
+  <div class="splash-progress"><span></span></div>
+ </div>
+ <script>
+ (() => {
+   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+   if (!standalone) return;
+   const splash = document.getElementById('appSplash');
+   if (!splash) return;
+   splash.hidden = false;
+   document.body.classList.add('app-launching');
+   window.addEventListener('load', () => {
+     window.setTimeout(() => {
+       splash.classList.add('splash-hide');
+       document.body.classList.remove('app-launching');
+       window.setTimeout(() => splash.remove(), 650);
+     }, 2300);
+   }, { once: true });
+ })();
+ </script>
+
 <header class="hero">
   <img class="logo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="School logo">
   <div><p class="eyebrow">LEARN • GROW • SHINE</p><h1>St. Paul Convent School</h1><p>Providing Quality Education for Bright Futures</p></div>
