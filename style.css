@@ -186,3 +186,7 @@ footer a{color:var(--school-gold-light)}
 #appSplash .splash-tagline span{color:var(--school-gold-light)}
 .logo-viewer-close{color:var(--school-navy)}
 @media(max-width:520px){.hero{padding:25px 5%;border-bottom-width:3px}main{padding:14px}section:not(.home-dashboard){padding:20px 17px}}
+
+
+/* Respect hidden state for parent logout until authentication is confirmed */
+#school-navigation #parentLogout[hidden]{display:none!important}
