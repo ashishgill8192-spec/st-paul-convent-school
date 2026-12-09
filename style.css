@@ -137,3 +137,52 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
 .logo-viewer-close{position:absolute;top:20px;right:20px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#102f57;font-size:32px;line-height:1;cursor:pointer}
 body.logo-viewer-open{overflow:hidden}
 @keyframes logo-view-pop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+
+
+/* Premium navy, ivory and champagne-gold school identity */
+:root{color-scheme:light;--school-navy:#142b4a;--school-navy-deep:#0d1d34;--school-gold:#c6a45a;--school-gold-light:#ead9ad;--school-ivory:#f7f5ef;--school-ink:#243247;--school-muted:#687487;--school-line:#e8e2d5}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--school-ink);background:var(--school-ivory)}
+.hero{background:linear-gradient(118deg,#0d1d34 0%,#18385c 68%,#24486b 100%);color:#fff;padding:34px 6%;border-bottom:3px solid var(--school-gold)}
+.hero .eyebrow{color:var(--school-gold-light);font-weight:700;letter-spacing:2.5px}
+.hero h1{font-weight:800;letter-spacing:-.7px}
+.hero p:last-child{color:#e7edf4}
+.logo{box-shadow:0 7px 24px #06132655;border:2px solid var(--school-gold-light)}
+#school-navigation{background:var(--school-navy-deep)!important;border-bottom:1px solid #c6a45a!important}
+#school-navigation #schoolMenu>summary{color:#fff!important}
+#school-navigation .school-menu-icon{background:var(--school-gold)!important}
+#school-navigation .school-menu-icon i{background:var(--school-navy-deep)!important}
+#school-navigation .school-menu-links a{color:#f8f5ee!important}
+#school-navigation .school-menu-links a:hover{color:var(--school-gold-light)!important}
+main{max-width:1080px;padding:22px}
+section:not(.home-dashboard){background:#fff;border:1px solid var(--school-line);border-radius:16px;box-shadow:0 8px 28px #182b4510;padding:28px}
+h2{color:var(--school-navy);font-weight:800;letter-spacing:-.25px}
+section h2{padding-bottom:10px;border-bottom:2px solid var(--school-gold-light)}
+.btn,.section-home-button{background:var(--school-navy);color:#fff;border:1px solid var(--school-gold);border-radius:9px;box-shadow:0 3px 10px #142b4a18;transition:background .2s,transform .2s}
+.btn:hover,.section-home-button:hover{background:#24486b;transform:translateY(-1px)}
+.admission-form label{color:var(--school-navy)}
+.admission-form input,.admission-form select,.admission-form textarea{border:1px solid #d8d4ca;background:#fff}
+.admission-form input:focus,.admission-form select:focus,.admission-form textarea:focus{outline:2px solid #c6a45a;border-color:#c6a45a}
+.features span{background:#f5f1e7;color:var(--school-navy);border:1px solid #e9dfc7}
+.notice{border-left:4px solid var(--school-gold);background:#faf8f2}
+.notice small{color:var(--school-muted)}
+th{background:#f2ecdd;color:var(--school-navy)}
+td,th{border-bottom:1px solid var(--school-line)}
+.quick-card{border:1px solid var(--school-line);box-shadow:0 5px 20px #142b4a0c;border-radius:15px}
+.quick-card strong,.home-bottom strong{color:var(--school-navy)}
+.quick-icon{background:#f3eee2;color:var(--school-navy)}
+.card-arrow{color:#9b7835}
+.welcome-panel{background:linear-gradient(125deg,#0d1d34 0%,#1a3b60 72%,#294d6d 100%);border:1px solid #c6a45a;box-shadow:0 12px 30px #0d1d3425}
+.welcome-panel .eyebrow{color:var(--school-gold-light)}
+.welcome-cta{background:var(--school-gold-light);color:var(--school-navy)}
+.home-heading .eyebrow{color:#987638}
+.home-mark,.home-bottom>span{color:var(--school-gold)}
+.home-bottom{border-left:4px solid var(--school-gold);background:#fff;border-top:1px solid var(--school-line);border-right:1px solid var(--school-line);border-bottom:1px solid var(--school-line)}
+footer{background:var(--school-navy-deep);border-top:3px solid var(--school-gold);color:#f6f3ec}
+footer a{color:var(--school-gold-light)}
+#appSplash{background:linear-gradient(145deg,#0d1d34 0%,#18385c 70%,#24486b 100%)}
+#appSplash .splash-orbit:before{border-color:var(--school-gold)}
+#appSplash .splash-dot,#appSplash .splash-progress span{background:var(--school-gold)}
+#appSplash .splash-tagline span{color:var(--school-gold-light)}
+.logo-viewer-close{color:var(--school-navy)}
+@media(max-width:520px){.hero{padding:25px 5%;border-bottom-width:3px}main{padding:14px}section:not(.home-dashboard){padding:20px 17px}}
