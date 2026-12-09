@@ -100,3 +100,24 @@ nav .nav-install{background:#fff;color:#173b67;border:0;border-radius:7px;paddin
   #school-navigation #installAppNav,
   .quick-card.install-card { display:none!important; }
 }
+
+/* Animated launch screen for installed school app */
+#appSplash[hidden]{display:none!important}
+#appSplash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#102f57 0%,#1c527c 55%,#287a91 100%);color:#fff;text-align:center;padding:28px;opacity:1;transition:opacity .6s ease,visibility .6s ease}
+#appSplash.splash-hide{opacity:0;visibility:hidden;pointer-events:none}
+#appSplash .splash-orbit{width:150px;height:150px;display:grid;place-items:center;position:relative;margin-bottom:28px;animation:splash-pop .9s cubic-bezier(.2,.8,.2,1) both}
+#appSplash .splash-orbit:before,#appSplash .splash-orbit:after{content:"";position:absolute;inset:-9px;border:2px solid #e8c45b;border-radius:50%;animation:splash-ring 2s ease-out infinite}
+#appSplash .splash-orbit:after{inset:-20px;border-color:#ffffff55;animation-delay:.55s}
+#appSplash .splash-orbit img{width:132px;height:132px;object-fit:contain;border-radius:50%;background:#fff;padding:5px;box-shadow:0 10px 35px #061a3880}
+#appSplash .splash-dot{position:absolute;z-index:2;width:12px;height:12px;border-radius:50%;background:#f2c653;top:4px;right:10px;box-shadow:0 0 0 5px #f2c65333;animation:splash-blink 1s ease-in-out infinite}
+#appSplash .splash-school-name{font-size:clamp(23px,6vw,31px);font-weight:800;letter-spacing:.2px;animation:splash-rise .8s .15s both}
+#appSplash .splash-tagline{font-size:12px;letter-spacing:3px;margin-top:12px;color:#d8e9f7;animation:splash-rise .8s .3s both}
+#appSplash .splash-tagline span{color:#f2c653}
+#appSplash .splash-progress{width:145px;height:3px;border-radius:5px;background:#ffffff40;margin-top:35px;overflow:hidden}
+#appSplash .splash-progress span{display:block;height:100%;width:35%;background:#f2c653;border-radius:5px;animation:splash-load 2.1s ease-in-out forwards}
+@keyframes splash-pop{0%{opacity:0;transform:scale(.55) rotate(-12deg)}70%{opacity:1;transform:scale(1.06) rotate(2deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes splash-ring{0%{transform:scale(.82);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+@keyframes splash-rise{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splash-blink{0%,100%{transform:scale(.8);opacity:.65}50%{transform:scale(1.2);opacity:1}}
+@keyframes splash-load{from{transform:translateX(-120%)}to{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){#appSplash *{animation:none!important;transition:none!important}}
