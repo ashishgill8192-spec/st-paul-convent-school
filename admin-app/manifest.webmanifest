@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "St. Paul Convent School Admin",
+  "short_name": "School Admin",
+  "description": "Private school administration and student records",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef3f8",
+  "theme_color": "#12345a",
+  "icons": [
+    {"src":"../icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
