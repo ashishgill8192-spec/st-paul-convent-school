@@ -53,6 +53,13 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /examMarks/{id} {
+      allow read: if isAdmin() || hasAssignedClass(resource.data.className);
+      allow create: if isAdmin() || hasAssignedClass(request.resource.data.className);
+      allow update: if isAdmin() || (hasAssignedClass(resource.data.className) && hasAssignedClass(request.resource.data.className));
+      allow delete: if isAdmin();
+    }
+
     match /inquiries/{id} {
       allow create: if id == request.resource.data.mobile
         && request.resource.data.keys().hasOnly([
