@@ -10,14 +10,22 @@
 <button class="tile disabled" type="button"><span class="ico">📈</span><b>Reports & Export</b><small>School summaries and Excel reports</small></button>
 <button class="tile disabled" type="button"><span class="ico">⚙️</span><b>Settings</b><small>Academic year, classes and app settings</small></button>
 </div><p class="note">Modules marked Coming soon are not active yet. Existing sections open the current admin tools.</p></section><section class="framebox" id="framebox"><div class="framehead"><b id="frameTitle">Management</b><button class="back" id="backBtn">← Dashboard</button></div><iframe id="moduleFrame" title="STPC Admin management module" src="about:blank"></iframe></section></main><script src="./install.js"></script><script>
-const menu=document.getElementById('menuPanel'),menuBtn=document.getElementById('menuBtn');\nconst closeMenu=()=>{menu.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');};\nmenuBtn.addEventListener('click',()=>{const opened=menu.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(opened));});\nconst home=document.getElementById('home'),box=document.getElementById('framebox'),frame=document.getElementById('moduleFrame'),title=document.getElementById('frameTitle');
+const menu=document.getElementById('menuPanel');
+const menuBtn=document.getElementById('menuBtn');
+const home=document.getElementById('home');
+const box=document.getElementById('framebox');
+const frame=document.getElementById('moduleFrame');
+const title=document.getElementById('frameTitle');
+function closeMenu(){menu.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}
+menuBtn.addEventListener('click',()=>{const opened=menu.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(opened));});
 function showHome(){closeMenu();frame.src='about:blank';box.style.display='none';home.style.display='block';window.scrollTo(0,0);}
-function openModule(btn){closeMenu();title.textContent=btn.querySelector('b').textContent;home.style.display='none';box.style.display='block';frame.src=btn.dataset.page;window.scrollTo(0,0);}
+function openModule(btn){closeMenu();title.textContent=btn.querySelector('b')?.textContent||btn.textContent.trim();home.style.display='none';box.style.display='block';frame.src=btn.dataset.page;window.scrollTo(0,0);}
 frame.addEventListener('load',()=>{if(box.style.display==='block'&&frame.src!=='about:blank'){history.pushState({stpcModule:true},'','#module');}});
 home.style.display='block';box.style.display='none';frame.src='about:blank';
 history.replaceState({stpcHome:true},'','#home');
 history.pushState({stpcHomeGuard:true},'','#home');
-document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>openModule(btn)));\ndocument.querySelectorAll('#menuPanel [data-home]').forEach(btn=>btn.addEventListener('click',showHome));
+document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>openModule(btn)));
+document.querySelectorAll('#menuPanel [data-home]').forEach(btn=>btn.addEventListener('click',showHome));
 document.getElementById('backBtn').onclick=()=>{if(box.style.display==='block')history.back();else showHome();};
 window.addEventListener('popstate',()=>{if(box.style.display==='block'){showHome();}else{history.pushState({stpcHomeGuard:true},'','#home');}});
 </script></body></html>
