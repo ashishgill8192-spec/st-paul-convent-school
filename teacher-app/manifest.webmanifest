@@ -1,0 +1,10 @@
+{
+  "name": "St. Paul Convent School Teacher App",
+  "short_name": "STPC Teacher",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f9",
+  "theme_color": "#12345a",
+  "description": "Teacher dashboard for St. Paul Convent School"
+}
