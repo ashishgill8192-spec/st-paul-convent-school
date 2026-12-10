@@ -124,13 +124,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
     <div class="fee-line"><span>Annual School Fee (12 months)</span><strong id="feeAnnual"></strong></div>
     <div class="fee-line"><span>Registration Fee (included)</span><strong>₹4,500</strong></div>
     <div class="fee-line fee-total"><span>Total School Fee</span><strong id="feeTotal"></strong></div>
-    <div class="fee-concession"><span>FULL-YEAR PAYMENT BENEFIT</span><strong id="feeSaving"></strong><small>Pay the full year's school fees in one instalment and receive a concession equal to one month's school fee.</small></div>
+    <div class="fee-concession"><span>FULL-YEAR PAYMENT BENEFIT</span><strong id="feeSaving"></strong><small>If you pay the full year's school fees together in one instalment, you will receive a discount equal to one month's school fee.</small></div>
     <div class="fee-line fee-payable"><span>Payable if Full Year Is Paid Together</span><strong id="feePayable"></strong></div>
     <p class="fee-exam-note">Examination Fee: Additional (not included in the school fee)</p>
   </div>
   <p id="feePrompt" class="fee-prompt">Select a class to view the fee details here.</p>
 </div>
-<p class="fee-policy">**Fee Concession:** Students who pay the full year's school fees in one instalment will receive a concession equal to one month's school fee. Examination fees must be paid separately.</p>
+<p class="fee-policy">**Full-Year Fee Concession:** If you pay the full year's school fees together in one instalment, you will receive a discount equal to one month's school fee. This discount does not apply to monthly payments. Examination fees must be paid separately.</p>
 </section>
 <section id="fee-payment" hidden>
 <h2>Pay School Fees Online</h2>
@@ -188,7 +188,7 @@ feeClassSelect.addEventListener("change", () => {
   feePrompt.hidden = true;
 });
 </script>
-<script type="module" src="site.js?v=48"></script>
+<script type="module" src="site.js?v=49"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
