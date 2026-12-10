@@ -175,8 +175,8 @@ feeClassSelect.addEventListener("change", () => {
   }
   const monthly = feeRates[className];
   const annual = monthly * 12;
-  // Class 1 has the school-approved example total of ₹14,000 including registration.
-  const total = className === "Class 1" ? 14000 : annual + 4500;
+  // Total school fee = 12 months of tuition + ₹4,500 registration fee.
+  const total = annual + 4500;
   const concession = monthly;
   document.getElementById("feeClassTitle").textContent = className;
   document.getElementById("feeMonthly").textContent = money(monthly);
@@ -188,7 +188,7 @@ feeClassSelect.addEventListener("change", () => {
   feePrompt.hidden = true;
 });
 </script>
-<script type="module" src="site.js?v=45"></script>
+<script type="module" src="site.js?v=46"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
