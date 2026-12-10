@@ -13,7 +13,8 @@ const hasHindi=text=>/[\u0900-\u097F]/.test(text||"");
 function applyModuleView(){
   const view=new URLSearchParams(location.search).get("view");
   const groups={
-    teachers:["teacherSection"],\n    enquiries:["enquirySection"],
+    teachers:["teacherSection"],
+    enquiries:["enquirySection"],
     notices:["noticeSection","noticeListSection"],
     gallery:["gallerySection","galleryListSection"]
   };
