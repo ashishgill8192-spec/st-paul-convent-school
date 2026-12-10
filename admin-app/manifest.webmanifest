@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "St. Paul Convent School Admin",
-  "short_name": "School Admin",
+  "name": "STPC Admin",
+  "short_name": "STPC Admin",
   "description": "Private school administration and student records",
   "start_url": "./",
   "scope": "./",
