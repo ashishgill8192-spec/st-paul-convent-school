@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12345a"><title>Student Records | St. Paul Convent School</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172638;background:#f3f6fa}*{box-sizing:border-box}body{margin:0;padding:16px}.wrap{max-width:1050px;margin:auto}.top,.card{background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:18px;margin:12px 0}.top{background:#12345a;color:white;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:22px;margin:0 0 5px}h2{font-size:18px;margin:4px 0 14px}.muted{color:#63748a;font-size:13px}.top .muted{color:#d8e5f4}label{display:block;font-size:13px;font-weight:700;margin:9px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #c8d3df;border-radius:8px;font:inherit;background:#fff}textarea{min-height:72px}button,.btn{border:0;border-radius:8px;background:#164a7d;color:white;padding:11px 14px;font-weight:700;cursor:pointer;display:inline-block;text-decoration:none;margin:4px 3px 4px 0}button:disabled{opacity:.55}.secondary{background:#e8eef5;color:#173b60}.danger{background:#a42e35}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wide{grid-column:1/-1}.hidden{display:none!important}.status{padding:11px;background:#edf3f9;border-radius:8px;white-space:pre-wrap;margin:10px 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.toolbar input{flex:1;min-width:180px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e9ef;font-size:13px}th{background:#f3f6fa}.actions button{padding:7px 9px;font-size:12px}.pill{display:inline-block;background:#eaf2fb;border-radius:20px;padding:5px 9px;font-size:12px}@media(max-width:600px){body{padding:8px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.top{align-items:flex-start}.top h1{font-size:19px}}
+</style></head><body><main class="wrap">
+<header class="top"><div><h1>St. Paul Convent School</h1><div class="muted">Private Student Records · Admin only</div></div><a class="btn secondary" href="admin.html">Main Admin Panel</a></header>
+<section id="login" class="card"><h2>Admin Login</h2><label>Admin email</label><input id="email" type="email" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Login</button><p class="muted">Only the existing authorized school administrator account is allowed.</p></section>
+<section id="app" class="hidden">
+<div class="card toolbar"><div><b id="who"></b><div class="muted">Private student database</div></div><span style="flex:1"></span><button id="logout" class="danger">Logout</button></div>
+<div class="card"><h2 id="formTitle">Add student</h2><form id="studentForm"><input id="recordId" type="hidden"><div class="grid">
+<div><label>Student full name *</label><input id="studentName" required maxlength="100"></div>
+<div><label>Admission number *</label><input id="admissionNo" required maxlength="40"></div>
+<div><label>Date of birth</label><input id="dob" type="date"></div>
+<div><label>Gender</label><select id="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div><label>Class *</label><input id="className" required maxlength="30" placeholder="e.g. Class 5"></div>
+<div><label>Section</label><input id="section" maxlength="20"></div>
+<div><label>Admission date</label><input id="admissionDate" type="date"></div>
+<div><label>Parent/guardian mobile *</label><input id="guardianMobile" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}"></div>
+<div><label>Father's name</label><input id="fatherName" maxlength="100"></div>
+<div><label>Mother's name</label><input id="motherName" maxlength="100"></div>
+<div><label>Previous school</label><input id="previousSchool" maxlength="150"></div>
+<div class="wide"><label>Address</label><textarea id="address" maxlength="500"></textarea></div>
+<div class="wide"><label>Additional notes</label><textarea id="notes" maxlength="1000"></textarea></div>
+</div><button type="submit" id="saveBtn">Save student</button><button type="button" class="secondary" id="clearBtn">Clear form</button></form></div>
+<div class="card"><h2>Import students from CSV</h2><p class="muted">Use CSV with column headers: studentName, admissionNo, dob, gender, className, section, admissionDate, guardianMobile, fatherName, motherName, previousSchool, address, notes. Required: studentName, admissionNo, className, guardianMobile. Exported CSV from Excel is supported.</p><input id="csvFile" type="file" accept=".csv,text/csv"><button id="importBtn">Import CSV</button><button id="templateBtn" class="secondary">Download CSV template</button></div>
+<div class="card"><div class="toolbar"><h2 style="margin-right:auto">Student directory <span class="pill" id="count">0</span></h2><button id="exportBtn" class="secondary">Export CSV</button></div><div class="toolbar"><input id="search" placeholder="Search name, admission no., class or parent mobile"><button id="refreshBtn" class="secondary">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Class</th><th>Parent mobile</th><th>Actions</th></tr></thead><tbody id="studentRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></div>
+</section><p id="status" class="status" role="status" aria-live="polite">Loading…</p>
+</main><script type="module" src="admin-students.js?v=1"></script></body></html>
