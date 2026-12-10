@@ -66,19 +66,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <a href="#gallery" data-section="gallery" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Gallery</a>
 <button type="button" id="installAppNav" class="nav-install" style="display:block!important;align-self:flex-start!important;margin:8px 6px!important;padding:7px 10px!important;font-size:13px!important">Install App</button>
 <a href="admin.html" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Admin</a>
-<button type="button" id="parentLogout" class="btn" hidden style="margin:8px 6px!important">Logout</button></div></details></nav>
+</div></details></nav>
 
 <main>
-<section id="account-login" hidden>
-<h2>Parent / Student Login</h2>
-<p>School se mila hua username aur password enter karein. Public registration available nahi hai.</p>
-<form id="parentLoginForm" class="admission-form">
-<label for="parentUsername">Username</label><input id="parentUsername" name="username" autocomplete="username" required maxlength="40">
-<label for="parentPassword">Password</label><input id="parentPassword" name="password" type="password" autocomplete="current-password" required>
-<button class="btn" type="submit">Login</button>
-<p id="parentLoginStatus" role="status" aria-live="polite"></p>
-</form>
-</section>
 <section id="home-dashboard" class="home-dashboard">
 <div class="welcome-panel"><p class="eyebrow">WELCOME TO OUR SCHOOL</p><h2>Learn Today. Lead Tomorrow.</h2><p>A place to learn, grow and build a bright future. Explore school updates and useful information below.</p><a class="welcome-cta" href="#admissions" data-section="admissions">Enquire for Admission <span>→</span></a></div>
 <div class="home-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>What are you looking for?</h2></div><span class="home-mark">✦</span></div>
@@ -178,24 +168,9 @@ function returnToSchoolHome() {
   history.replaceState({home:true}, '', location.pathname + location.search);
   window.scrollTo({top:0,behavior:'smooth'});
 }
-window.schoolUser = null;
-window.schoolAuthReady = false;
-window.pendingSchoolSection = null;
 window.showSchoolSection = function(id, fromBack = false) {
-  const publicSections = new Set(["about","admissions"]);
-  const protectedSections = new Set(["notices","fees","fee-payment","gallery"]);
-  if (protectedSections.has(id) && !window.schoolAuthReady) {
-    window.pendingSchoolSection = id;
-    id = "account-login";
-    const status = document.getElementById("parentLoginStatus");
-    if (status) status.textContent = "Account status check ho raha hai. Ek pal ruk kar dobara try karein.";
-  } else if (protectedSections.has(id) && !window.schoolUser) {
-    id = "account-login";
-    const status = document.getElementById("parentLoginStatus");
-    if (status) status.textContent = "Is section ko dekhne ke liye parent/student login zaroori hai.";
-  }
-  if (id === "account-login" && window.schoolUser) id = "home-dashboard";
-  if (!publicSections.has(id) && !protectedSections.has(id) && !["account-login","home-dashboard"].includes(id)) return;
+  const allowedSections = new Set(["about","notices","admissions","fees","fee-payment","gallery","home-dashboard"]);
+  if (!allowedSections.has(id)) return;
   const target = document.getElementById(id);
   if (!target) return;
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
