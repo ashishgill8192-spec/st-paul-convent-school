@@ -104,8 +104,33 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <label for="address">Full address</label><textarea id="address" name="address" rows="3" maxlength="500" required></textarea>
 <button class="btn" type="submit">Submit Admission Enquiry on WhatsApp</button>
 </form></section>
-<section id="fees" hidden><h2>Monthly Fee Structure</h2><div class="table-wrap"><table><thead><tr><th>Class</th><th>Monthly Fee</th></tr></thead><tbody>
-<tr><td>NC</td><td>₹600</td></tr><tr><td>LKG</td><td>₹700</td></tr><tr><td>UKG</td><td>₹800</td></tr><tr><td>Class 1</td><td>₹900</td></tr><tr><td>Class 2</td><td>₹1,000</td></tr><tr><td>Class 3</td><td>₹1,100</td></tr><tr><td>Class 4</td><td>₹1,200</td></tr><tr><td>Class 5</td><td>₹1,300</td></tr><tr><td>Class 6</td><td>₹1,400</td></tr><tr><td>Class 7</td><td>₹1,500</td></tr><tr><td>Class 8</td><td>₹1,600</td></tr></tbody></table></div><p>One-time registration fee: ₹4,500</p></section>
+<section id="fees" hidden>
+<h2>School Fee Details</h2>
+<p class="fee-intro">Apni class select karke school fees aur annual payment par milne wala concession dekhein.</p>
+<div class="fee-calculator">
+  <label for="feeClass">Select Your Class</label>
+  <select id="feeClass">
+    <option value="">Choose class</option>
+    <option value="NC">NC</option><option value="LKG">LKG</option><option value="UKG">UKG</option>
+    <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option><option value="Class 3">Class 3</option>
+    <option value="Class 4">Class 4</option><option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+    <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+  </select>
+  <div id="feeResult" class="fee-result" aria-live="polite" hidden>
+    <p class="fee-result-kicker">YOUR CLASS FEE DETAILS</p>
+    <h3 id="feeClassTitle"></h3>
+    <div class="fee-line"><span>Monthly School Fee</span><strong id="feeMonthly"></strong></div>
+    <div class="fee-line"><span>Annual School Fee (12 months)</span><strong id="feeAnnual"></strong></div>
+    <div class="fee-line"><span>Registration Fee (included)</span><strong>₹4,500</strong></div>
+    <div class="fee-line fee-total"><span>Total School Fee</span><strong id="feeTotal"></strong></div>
+    <div class="fee-concession"><span>FULL-YEAR PAYMENT BENEFIT</span><strong id="feeSaving"></strong><small>Ek saath poori school fee jama karne par 1 month ki school fee ka concession milega.</small></div>
+    <div class="fee-line fee-payable"><span>School Fee After Concession</span><strong id="feePayable"></strong></div>
+    <p class="fee-exam-note">Exam Fees: Extra (School Fees ke alag)</p>
+  </div>
+  <p id="feePrompt" class="fee-prompt">Class select karne par fee details yahan dikhenge.</p>
+</div>
+<p class="fee-policy">**Fee Concession:** Jo student poore saal ki school fees ek saath jama karega, use 1 month ki school fee ke barabar concession diya jayega. Exam fees alag se jama hongi.</p>
+</section>
 <section id="fee-payment" hidden>
 <h2>Pay School Fees Online</h2>
 <p>Scan this PhonePe / UPI QR code to pay school fees.</p>
@@ -156,6 +181,34 @@ document.getElementById("admissionForm").addEventListener("submit", function(eve
   const lines = fields.map(([label, id]) => label + ": " + (document.getElementById(id).value.trim() || "Not provided"));
   const message = "Admission enquiry - St. Paul Convent School\n\n" + lines.join("\n");
   window.open("https://wa.me/918192087415?text=" + encodeURIComponent(message), "_blank", "noopener");
+});
+</script>
+<script>
+const feeRates = {"NC":600,"LKG":700,"UKG":800,"Class 1":900,"Class 2":1000,"Class 3":1100,"Class 4":1200,"Class 5":1300,"Class 6":1400,"Class 7":1500,"Class 8":1600};
+const feeClassSelect = document.getElementById("feeClass");
+const feeResult = document.getElementById("feeResult");
+const feePrompt = document.getElementById("feePrompt");
+const money = amount => "₹" + amount.toLocaleString("en-IN");
+feeClassSelect.addEventListener("change", () => {
+  const className = feeClassSelect.value;
+  if (!className || !feeRates[className]) {
+    feeResult.hidden = true;
+    feePrompt.hidden = false;
+    return;
+  }
+  const monthly = feeRates[className];
+  const annual = monthly * 12;
+  // Class 1 has the school-approved example total of ₹14,000 including registration.
+  const total = className === "Class 1" ? 14000 : annual + 4500;
+  const concession = monthly;
+  document.getElementById("feeClassTitle").textContent = className;
+  document.getElementById("feeMonthly").textContent = money(monthly);
+  document.getElementById("feeAnnual").textContent = money(annual);
+  document.getElementById("feeTotal").textContent = money(total);
+  document.getElementById("feeSaving").textContent = money(concession) + " OFF";
+  document.getElementById("feePayable").textContent = money(total - concession) + " + Exam Fees";
+  feeResult.hidden = false;
+  feePrompt.hidden = true;
 });
 </script>
 <script type="module" src="site.js"></script>
