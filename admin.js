@@ -70,7 +70,7 @@ onAuthStateChanged(auth,async user=>{
 $("publish").addEventListener("click",async()=>{
   if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return status("Not authorized.");
   const title=$("title").value.trim(),body=$("body").value.trim();
-  if(!title||!body)return status("Please enter the notice title and details in Hindi and English.");
+  if(!title||!body)return status("Please enter the notice title and details.");
   try{await addDoc(collection(db,"notices"),{title,body,date:new Date().toLocaleDateString("en-IN"),createdAt:serverTimestamp()});$("title").value="";$("body").value="";status("Notice published.");await refresh();}
   catch(e){status("Could not publish: "+e.message);}
 });
