@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, orderBy, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -9,6 +9,59 @@ const gallery = document.querySelector("#galleryList");
 
 if (notices) loadNotices();
 if (gallery) loadGallery();
+
+const admissionForm = document.querySelector("#admissionForm");
+if (admissionForm) {
+  admissionForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const status = document.querySelector("#admissionStatus");
+    const button = document.querySelector("#admissionSubmit");
+    const data = new FormData(admissionForm);
+    const dob = String(data.get("dob") || "");
+    const today = new Date();
+    const localToday = [today.getFullYear(), String(today.getMonth()+1).padStart(2,"0"), String(today.getDate()).padStart(2,"0")].join("-");
+    if (!dob || dob > localToday) {
+      status.textContent = "Please select a valid date of birth.";
+      return;
+    }
+    const mobile = String(data.get("mobile") || "").trim();
+    if (!/^[0-9]{10}$/.test(mobile)) {
+      status.textContent = "Please enter a valid 10-digit mobile number.";
+      return;
+    }
+    const inquiry = {
+      studentName: String(data.get("studentName") || "").trim(),
+      dob,
+      classApplying: String(data.get("classApplying") || "").trim(),
+      parentName: String(data.get("parentName") || "").trim(),
+      mobile,
+      previousSchool: String(data.get("previousSchool") || "").trim(),
+      address: String(data.get("address") || "").trim(),
+      createdAt: serverTimestamp()
+    };
+    if (!inquiry.studentName || !inquiry.classApplying || !inquiry.parentName || !inquiry.address) {
+      status.textContent = "Please fill in all required fields.";
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Submitting…";
+    status.textContent = "Submitting your enquiry securely…";
+    try {
+      await addDoc(collection(db, "inquiries"), inquiry);
+      admissionForm.reset();
+      status.textContent = "Your admission enquiry has been submitted successfully. The school will contact you.";
+    } catch (error) {
+      console.error("Admission enquiry submission failed:", error);
+      status.textContent = error?.code === "permission-denied"
+        ? "Submission is not enabled yet. School administrator must publish the latest Firebase security rules."
+        : "Enquiry could not be submitted. Please check your internet connection and try again.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Submit Admission Enquiry";
+    }
+  });
+}
+
 
 async function loadNotices() {
   try {
