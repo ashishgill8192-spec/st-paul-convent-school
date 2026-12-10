@@ -93,7 +93,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <div class="features"><span>Holistic Development</span><span>Safe Campus</span><span>CCTV Surveillance</span><span>Vehicle Facility</span></div>
 </section>
 <section id="notices" hidden><h2>Latest Notices</h2><p>Get an alert when the school publishes a new notice.</p><button class="btn" id="enableNotifications" type="button">Enable School Notifications</button><p id="notificationStatus" role="status" aria-live="polite"></p><div id="noticeList"><p>Loading notices…</p></div></section>
-<section id="admissions" hidden><h2>Online Admission Enquiry</h2><p>Complete this form. Your enquiry details will open in WhatsApp for submission to the school.</p>
+<section id="admissions" hidden><h2>Online Admission Enquiry</h2><p>Complete this form and submit it directly to the school. You do not need to open WhatsApp.</p>
 <form id="admissionForm" class="admission-form">
 <label for="studentName">Student name</label><input id="studentName" name="studentName" required maxlength="100">
 <label for="dob">Date of birth</label><input id="dob" name="dob" type="date" max="2026-12-09" required>
@@ -102,7 +102,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <label for="mobile">Mobile number</label><input id="mobile" name="mobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required>
 <label for="previousSchool">Previous school (if any)</label><input id="previousSchool" name="previousSchool" maxlength="150">
 <label for="address">Full address</label><textarea id="address" name="address" rows="3" maxlength="500" required></textarea>
-<button class="btn" type="submit">Submit Admission Enquiry on WhatsApp</button>
+<button class="btn" id="admissionSubmit" type="submit">Submit Admission Enquiry</button>
+<p id="admissionStatus" role="status" aria-live="polite"></p>
 </form></section>
 <section id="fees" hidden>
 <h2>School Fee Details</h2>
@@ -157,31 +158,7 @@ function setDobMaximum() {
 }
 setDobMaximum();
 dobInput.addEventListener("change", setDobMaximum);
-document.getElementById("admissionForm").addEventListener("submit", function(event) {
-  event.preventDefault();
-  const now = new Date();
-  const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
-  dobInput.max = today;
-  if (!dobInput.value || dobInput.value > today) {
-    event.preventDefault();
-    alert("Please select a valid date of birth. Future dates are not allowed.");
-    dobInput.value = "";
-    dobInput.focus();
-    return;
-  }
-  const fields = [
-    ["Student name", "studentName"],
-    ["Date of birth", "dob"],
-    ["Class applying for", "classApplying"],
-    ["Parent / Guardian", "parentName"],
-    ["Mobile number", "mobile"],
-    ["Previous school", "previousSchool"],
-    ["Address", "address"]
-  ];
-  const lines = fields.map(([label, id]) => label + ": " + (document.getElementById(id).value.trim() || "Not provided"));
-  const message = "Admission enquiry - St. Paul Convent School\n\n" + lines.join("\n");
-  window.open("https://wa.me/918192087415?text=" + encodeURIComponent(message), "_blank", "noopener");
-});
+
 </script>
 <script>
 const feeRates = {"NC":600,"LKG":700,"UKG":800,"Class 1":900,"Class 2":1000,"Class 3":1100,"Class 4":1200,"Class 5":1300,"Class 6":1400,"Class 7":1500,"Class 8":1600};
@@ -211,7 +188,7 @@ feeClassSelect.addEventListener("change", () => {
   feePrompt.hidden = true;
 });
 </script>
-<script type="module" src="site.js"></script>
+<script type="module" src="site.js?v=44"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
