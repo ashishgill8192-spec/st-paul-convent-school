@@ -17,7 +17,7 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
     match /inquiries/{id} {
-      allow create: if
+      allow create: if id == request.resource.data.mobile &&
         request.resource.data.keys().hasOnly([
           "studentName", "dob", "classApplying", "parentName",
           "mobile", "previousSchool", "address", "createdAt"
