@@ -125,7 +125,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
     <div class="fee-line"><span>Registration Fee (included)</span><strong>₹4,500</strong></div>
     <div class="fee-line fee-total"><span>Total School Fee</span><strong id="feeTotal"></strong></div>
     <div class="fee-concession"><span>FULL-YEAR PAYMENT BENEFIT</span><strong id="feeSaving"></strong><small>Pay the full year's school fees in one instalment and receive a concession equal to one month's school fee.</small></div>
-    <div class="fee-line fee-payable"><span>School Fee After Concession</span><strong id="feePayable"></strong></div>
+    <div class="fee-line fee-payable"><span>Payable if Full Year Is Paid Together</span><strong id="feePayable"></strong></div>
     <p class="fee-exam-note">Examination Fee: Additional (not included in the school fee)</p>
   </div>
   <p id="feePrompt" class="fee-prompt">Select a class to view the fee details here.</p>
@@ -183,12 +183,12 @@ feeClassSelect.addEventListener("change", () => {
   document.getElementById("feeAnnual").textContent = money(annual);
   document.getElementById("feeTotal").textContent = money(total);
   document.getElementById("feeSaving").textContent = money(concession) + " OFF";
-  document.getElementById("feePayable").textContent = money(total) + " + Exam Fees";
+  document.getElementById("feePayable").textContent = money(total - concession) + " + Exam Fees (only when paid in one instalment)";
   feeResult.hidden = false;
   feePrompt.hidden = true;
 });
 </script>
-<script type="module" src="site.js?v=47"></script>
+<script type="module" src="site.js?v=48"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
