@@ -16,5 +16,30 @@ service cloud.firestore {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
+    match /inquiries/{id} {
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          "studentName", "dob", "classApplying", "parentName",
+          "mobile", "previousSchool", "address", "createdAt"
+        ]) &&
+        request.resource.data.studentName is string &&
+        request.resource.data.studentName.size() > 0 &&
+        request.resource.data.studentName.size() <= 100 &&
+        request.resource.data.dob is string &&
+        request.resource.data.classApplying is string &&
+        request.resource.data.parentName is string &&
+        request.resource.data.parentName.size() > 0 &&
+        request.resource.data.parentName.size() <= 100 &&
+        request.resource.data.mobile is string &&
+        request.resource.data.mobile.matches('^[0-9]{10}$') &&
+        request.resource.data.previousSchool is string &&
+        request.resource.data.previousSchool.size() <= 150 &&
+        request.resource.data.address is string &&
+        request.resource.data.address.size() > 0 &&
+        request.resource.data.address.size() <= 500 &&
+        request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
   }
 }
