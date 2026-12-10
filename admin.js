@@ -69,10 +69,10 @@ onAuthStateChanged(auth,async user=>{
 
 $("publish").addEventListener("click",async()=>{
   if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return status("Not authorized.");
-  const title=$("title").value.trim(),body=$("body").value.trim();
-  if(!title||!body)return status("Enter both title and notice details.");
-  if(hasHindi(title)||hasHindi(body))return status("Please publish notices in English only.");
-  try{await addDoc(collection(db,"notices"),{title,body,date:new Date().toLocaleDateString("en-IN"),createdAt:serverTimestamp()});$("title").value="";$("body").value="";status("Notice published.");await refresh();}
+  const titleEn=$("titleEn").value.trim(),bodyEn=$("bodyEn").value.trim();
+  const titleHi=$("titleHi").value.trim(),bodyHi=$("bodyHi").value.trim();
+  if(!titleEn||!bodyEn||!titleHi||!bodyHi)return status("Please fill in both English and Hindi notice details.");
+  try{await addDoc(collection(db,"notices"),{title:titleEn,body:bodyEn,titleEn,bodyEn,titleHi,bodyHi,date:new Date().toLocaleDateString("en-IN"),createdAt:serverTimestamp()});["titleEn","bodyEn","titleHi","bodyHi"].forEach(id=>$(id).value="");status("Notice published in English and Hindi.");await refresh();}
   catch(e){status("Could not publish: "+e.message);}
 });
 $("upload").addEventListener("click",async()=>{
@@ -111,7 +111,7 @@ async function loadList(name,target){
     if(snap.empty){root.textContent="Nothing published yet.";return;}
     snap.forEach(d=>{
       const x=d.data(),el=document.createElement("div");el.className="item";
-      const t=document.createElement("b");t.textContent=name==="notices"?(x.title||"Notice"):(x.caption||"Photo");el.append(t);
+      const t=document.createElement("b");t.textContent=name==="notices"?(x.titleEn||x.title||"Notice"):(x.caption||"Photo");el.append(t);if(name==="notices"&&(x.titleHi||x.bodyHi)){const hi=document.createElement("p");hi.textContent=(x.titleHi||"")+(x.bodyHi?" — "+x.bodyHi:"");el.append(hi);}
       if(name==="gallery"&&x.url){const a=document.createElement("a");a.href=x.url;a.textContent=" View photo";a.target="_blank";a.rel="noopener";el.append(a);}
       const b=document.createElement("button");b.className="danger";b.textContent="Remove from website";
       b.onclick=async()=>{if(confirm("Remove this item from the public website?")){try{await deleteDoc(doc(db,name,d.id));await refresh();status("Item removed.");}catch(e){status("Could not remove item: "+e.message);}}};
