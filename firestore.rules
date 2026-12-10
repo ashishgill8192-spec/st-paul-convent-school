@@ -23,7 +23,7 @@ service cloud.firestore {
       allow read, create, update, delete: if isAdmin();
     }
 
-    match /inquiries/{id} {
+    match /attendance/{id} {\n      allow read, create, update, delete: if isAdmin();\n    }\n\n    match /inquiries/{id} {
       allow create: if id == request.resource.data.mobile &&
         request.resource.data.keys().hasOnly([
           "studentName", "dob", "classApplying", "parentName",
