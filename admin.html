@@ -10,4 +10,4 @@ body{padding:18px}.panel{max-width:720px;margin:20px auto;background:white;paddi
 const view=new URLSearchParams(location.search).get('view');
 const sections={enquiries:['enquirySection'],notices:['noticeSection','noticeListSection'],gallery:['gallerySection','galleryListSection']};
 if(view&&sections[view]){for(const id of ['noticeSection','gallerySection','enquirySection','noticeListSection','galleryListSection']){const el=document.getElementById(id);if(el)el.style.display=sections[view].includes(id)?'block':'none';}const names={enquiries:'Admission Enquiries',notices:'Notices',gallery:'Gallery'};document.querySelector('.panel>h2').textContent=names[view];}
-</script><script type="module" src="admin.js?v=57"></script></body></html>
+</script><script type="module" src="admin.js?v=58"></script></body></html>
