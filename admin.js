@@ -69,10 +69,9 @@ onAuthStateChanged(auth,async user=>{
 
 $("publish").addEventListener("click",async()=>{
   if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID)return status("Not authorized.");
-  const titleEn=$("titleEn").value.trim(),bodyEn=$("bodyEn").value.trim();
-  const titleHi=$("titleHi").value.trim(),bodyHi=$("bodyHi").value.trim();
-  if(!titleEn||!bodyEn||!titleHi||!bodyHi)return status("Please fill in both English and Hindi notice details.");
-  try{await addDoc(collection(db,"notices"),{title:titleEn,body:bodyEn,titleEn,bodyEn,titleHi,bodyHi,date:new Date().toLocaleDateString("en-IN"),createdAt:serverTimestamp()});["titleEn","bodyEn","titleHi","bodyHi"].forEach(id=>$(id).value="");status("Notice published in English and Hindi.");await refresh();}
+  const title=$("title").value.trim(),body=$("body").value.trim();
+  if(!title||!body)return status("Please enter the notice title and details in Hindi and English.");
+  try{await addDoc(collection(db,"notices"),{title,body,date:new Date().toLocaleDateString("en-IN"),createdAt:serverTimestamp()});$("title").value="";$("body").value="";status("Notice published.");await refresh();}
   catch(e){status("Could not publish: "+e.message);}
 });
 $("upload").addEventListener("click",async()=>{
