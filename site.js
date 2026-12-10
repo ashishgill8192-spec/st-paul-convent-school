@@ -80,12 +80,22 @@ async function loadNotices() {
       const el = document.createElement("article");
       el.className = "notice";
       const h = document.createElement("h3");
-      h.textContent = n.title || "Notice";
+      h.textContent = n.titleEn || n.title || "Notice";
       const p = document.createElement("p");
-      p.textContent = n.body || "";
+      p.textContent = n.bodyEn || n.body || "";
+      el.append(h, p);
+      if (n.titleHi || n.bodyHi) {
+        const hiTitle = document.createElement("h3");
+        hiTitle.lang = "hi";
+        hiTitle.textContent = n.titleHi || "सूचना";
+        const hiBody = document.createElement("p");
+        hiBody.lang = "hi";
+        hiBody.textContent = n.bodyHi || "";
+        el.append(hiTitle, hiBody);
+      }
       const s = document.createElement("small");
       s.textContent = n.date || "";
-      el.append(h, p, s);
+      el.append(s);
       notices.append(el);
     });
   } catch (error) {
