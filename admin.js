@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc,query,orderBy,serverTimestamp,setDoc} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js";
 
 const CLOUDINARY_CLOUD_NAME="lp8251sr";
@@ -13,14 +13,14 @@ const hasHindi=text=>/[\u0900-\u097F]/.test(text||"");
 function applyModuleView(){
   const view=new URLSearchParams(location.search).get("view");
   const groups={
-    enquiries:["enquirySection"],
+    teachers:["teacherSection"],\n    enquiries:["enquirySection"],
     notices:["noticeSection","noticeListSection"],
     gallery:["gallerySection","galleryListSection"]
   };
-  const all=["noticeSection","gallerySection","enquirySection","noticeListSection","galleryListSection"];
+  const all=["noticeSection","gallerySection","enquirySection","teacherSection","noticeListSection","galleryListSection"];
   if(!groups[view])return;
   all.forEach(id=>{const el=$(id);if(el)el.hidden=!groups[view].includes(id);});
-  const labels={enquiries:"Admission Enquiries",notices:"Notices",gallery:"Gallery"};
+  const labels={teachers:"Teacher Access Management",enquiries:"Admission Enquiries",notices:"Notices",gallery:"Gallery"};
   const heading=document.querySelector(".panel>h2");if(heading)heading.textContent=labels[view];
 }
 
@@ -117,4 +117,34 @@ async function loadList(name,target){
       el.append(b);root.append(el);
     });
   }catch(e){root.textContent="Could not load items: "+e.message;}
+}
+
+if($("saveTeacher")){
+  $("saveTeacher").addEventListener("click",async()=>{
+    if(auth.currentUser?.uid!==ADMIN_UID)return status("Not authorized.");
+    const uid=$("teacherUid").value.trim(),teacherName=$("teacherName").value.trim();
+    const assignedClasses=$("teacherClasses").value.split(",").map(x=>x.trim()).filter(Boolean);
+    if(!uid||!teacherName||!assignedClasses.length)return status("Enter teacher UID, name and at least one assigned class.");
+    try{
+      await setDoc(doc(db,"teachers",uid),{teacherName,assignedClasses,active:$("teacherActive").checked,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});
+      $("teacherUid").value="";$("teacherName").value="";$("teacherClasses").value="";
+      status("Teacher access profile saved. The teacher can now sign in if their Firebase Authentication account exists.");
+      await loadTeachers();
+    }catch(e){status("Could not save teacher access: "+e.message);}
+  });
+}
+async function loadTeachers(){
+  const root=$("teacherAdmin");if(!root)return;root.replaceChildren();
+  try{
+    const snap=await getDocs(collection(db,"teachers"));
+    if(snap.empty){root.textContent="No teacher profiles added yet.";return;}
+    snap.forEach(d=>{
+      const x=d.data(),el=document.createElement("div");el.className="item";
+      const title=document.createElement("b");title.textContent=x.teacherName||"Teacher";
+      const details=document.createElement("p");details.textContent="UID: "+d.id+"\nClasses: "+(x.assignedClasses||[]).join(", ")+"\nAccess: "+(x.active?"Active":"Disabled");
+      const toggle=document.createElement("button");toggle.textContent=x.active?"Disable access":"Enable access";toggle.className=x.active?"danger":"";
+      toggle.onclick=async()=>{try{await setDoc(doc(db,"teachers",d.id),{active:!x.active,updatedAt:serverTimestamp()},{merge:true});await loadTeachers();status("Teacher access updated.");}catch(e){status("Could not update access: "+e.message);}};
+      el.append(title,details,toggle);root.append(el);
+    });
+  }catch(e){root.textContent="Could not load teacher profiles: "+e.message;}
 }
