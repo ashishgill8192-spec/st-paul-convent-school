@@ -12,7 +12,8 @@
 </div><p class="note">Modules marked Coming soon are not active yet. Existing sections open the current admin tools.</p></section><section class="framebox" id="framebox"><div class="framehead"><b id="frameTitle">Management</b><button class="back" id="backBtn">← Dashboard</button></div><iframe id="moduleFrame" title="STPC Admin management module" src="about:blank"></iframe></section></main><script src="./install.js"></script><script>
 const home=document.getElementById('home'),box=document.getElementById('framebox'),frame=document.getElementById('moduleFrame'),title=document.getElementById('frameTitle');
 function showHome(){frame.src='about:blank';box.style.display='none';home.style.display='block';window.scrollTo(0,0);}
-function openModule(btn){title.textContent=btn.querySelector('b').textContent;frame.src=btn.dataset.page;home.style.display='none';box.style.display='block';history.pushState({stpcModule:true},'','#module');window.scrollTo(0,0);}
+function openModule(btn){title.textContent=btn.querySelector('b').textContent;home.style.display='none';box.style.display='block';frame.src=btn.dataset.page;window.scrollTo(0,0);}
+frame.addEventListener('load',()=>{if(box.style.display==='block'&&frame.src!=='about:blank'){history.pushState({stpcModule:true},'','#module');}});
 home.style.display='block';box.style.display='none';frame.src='about:blank';
 history.replaceState({stpcHome:true},'','#home');
 history.pushState({stpcHomeGuard:true},'','#home');
