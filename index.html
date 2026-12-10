@@ -103,8 +103,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <label for="previousSchool">Previous school (if any)</label><input id="previousSchool" name="previousSchool" maxlength="150">
 <label for="address">Full address</label><textarea id="address" name="address" rows="3" maxlength="500" required></textarea>
 <button class="btn" id="admissionSubmit" type="submit">Submit Admission Enquiry</button>
+</form>
 <p id="admissionStatus" role="status" aria-live="polite"></p>
-</form></section>
+</section>
 <section id="fees" hidden>
 <h2>School Fee Details</h2>
 <p class="fee-intro">Select your class to view the school fee details and the concession available for full-year payment.</p>
@@ -188,7 +189,7 @@ feeClassSelect.addEventListener("change", () => {
   feePrompt.hidden = true;
 });
 </script>
-<script type="module" src="site.js?v=51"></script>
+<script type="module" src="site.js?v=52"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
