@@ -1,86 +1,86 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#12345a">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a"><link rel="manifest" href="./manifest.webmanifest">
 <title>Teacher App | St. Paul Convent School</title>
-<link rel="manifest" href="./manifest.webmanifest">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172638}
-header{background:#12345a;color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#eef3f8;color:#172638}
+header{background:#12345a;color:#fff;padding:15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
 .brand{font-weight:800;font-size:18px}.sub{font-size:12px;color:#d7e4f2;margin-top:4px}
 button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:11px 14px;font-weight:700}
 .menuBtn{background:#244e78;color:#fff;font-size:20px}
-main{max-width:760px;margin:auto;padding:16px}
-.panel{background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:17px;margin:12px 0}
-h1{font-size:21px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}
-.muted{color:#68798c;font-size:13px;line-height:1.5}
-input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px;font:inherit}
-.primary{background:#164a7d;color:white;width:100%}.hidden{display:none!important}
-.drawer{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:8px;margin-top:10px;box-shadow:0 8px 24px #102b4818}
+main{max-width:900px;margin:auto;padding:14px}
+.panel{background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:16px;margin:12px 0}
+h1{font-size:21px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}.muted{color:#68798c;font-size:13px;line-height:1.5}
+label{display:block;font-weight:700;font-size:13px;margin:9px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:4px 0 12px;font:inherit;background:#fff}
+.primary{background:#164a7d;color:white;width:100%}.secondary{background:#e8eef5;color:#173b60}.danger{background:#fff0f0;color:#a42e35}.hidden{display:none!important}
+.drawer{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:8px;margin:10px 0;box-shadow:0 8px 24px #102b4818}
 .drawer button{width:100%;text-align:left;background:#f0f4f8;color:#173b60;margin:4px 0;padding:14px}
 .drawer button.logout{background:#fff0f0;color:#a42e35}
-.tile{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e0e7ef;border-radius:11px;margin:9px 0;background:#fff}
-.tile .ico{font-size:23px;width:32px;text-align:center}.tile b{display:block}.tile small{display:block;color:#68798c;margin-top:4px}
-.status{padding:11px;border-radius:8px;background:#edf3f9;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:15px;text-align:left;color:#172638;min-height:90px}
+.tile b{display:block;margin:6px 0}.tile small{color:#68798c}
+.status{padding:11px;border-radius:8px;background:#edf3f9;font-size:13px;line-height:1.5;white-space:pre-wrap;margin:10px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.toolbar button{flex:1}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:500px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e3e9ef;font-size:13px}th{background:#f3f6fa}
+.item{padding:12px 0;border-bottom:1px solid #e3e9ef}.item:last-child{border:0}.item p{white-space:pre-wrap;line-height:1.5}
 footer{text-align:center;color:#758397;font-size:12px;padding:18px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:9px}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">St. Paul Convent School</div><div class="sub">Teacher App</div></div><button id="menuBtn" class="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button></header>
+<header><div><div class="brand">St. Paul Convent School</div><div class="sub">Teacher Access Portal</div></div><button id="menuBtn" class="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button></header>
 <main>
 <section id="login" class="panel">
-<h1>Teacher Login</h1>
-<p class="muted">School-authorised teacher access only.</p>
-<label for="schoolEmail">School Gmail</label><input id="schoolEmail" type="email" autocomplete="username" placeholder="School Gmail address">
-<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
-<button id="loginBtn" class="primary" type="button">Login</button>
-<p class="muted">Login activation is pending. The shared school password will not be displayed or stored in this app.</p>
+<h1>Teacher Login</h1><p class="muted">Sign in using the school-issued teacher account.</p>
+<label for="schoolEmail">School Email</label><input id="schoolEmail" type="email" autocomplete="username" placeholder="Enter school email">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+<button id="loginBtn" class="primary">Login</button>
 </section>
 <section id="dashboard" class="hidden">
-<div class="panel"><h1>Teacher Dashboard</h1><p class="muted">Choose a section from the three-line menu.</p><div id="activePage" class="status">Open the ☰ menu to access your permitted sections.</div></div>
-<div id="pageContent" class="panel hidden"></div>
+<div class="panel"><h1 id="welcome">Teacher Dashboard</h1><p id="teacherMeta" class="muted">Loading your account…</p>
+<div class="grid">
+<button class="tile" data-page="attendance"><span>📅</span><b>Attendance</b><small>Mark attendance for assigned classes</small></button>
+<button class="tile" data-page="notes"><span>📘</span><b>Notes</b><small>View notices and published notes</small></button>
+<button class="tile" data-page="exams"><span>📝</span><b>Exams</b><small>View exam schedules</small></button>
+<button class="tile" data-page="results"><span>📊</span><b>Results</b><small>View published results</small></button>
+</div></div>
+<section id="pageContent" class="panel hidden"></section>
 </section>
-<div id="drawer" class="drawer hidden" aria-label="Teacher menu">
-<button data-page="attendance">📅 Attendance</button>
-<button data-page="notes">📘 Notes</button>
-<button data-page="exams">📝 Exams</button>
-<button data-page="results">📊 Results</button>
-<button class="logout" id="logoutBtn">↪ Logout</button>
-</div>
-<div id="notice" class="status">Teacher App interface created. Secure teacher sign-in and live data access still need to be configured.</div>
-</main>
-<footer>St. Paul Convent School · Teacher Panel</footer>
-<script>
-const $=id=>document.getElementById(id);
-const menu=$("drawer"),menuBtn=$("menuBtn");
-menuBtn.addEventListener("click",()=>{menu.classList.toggle("hidden");menuBtn.setAttribute("aria-expanded",String(!menu.classList.contains("hidden")));});
-function showPage(page){
- menu.classList.add("hidden");menuBtn.setAttribute("aria-expanded","false");
- const titles={attendance:"Attendance",notes:"Notes",exams:"Exams",results:"Results"};
- const descriptions={
- attendance:"Attendance workspace. Access will be limited to authorised class duties. No separate Students directory.",
- notes:"Published notes from the Admin Panel only. Teachers cannot upload, edit or delete notes.",
- exams:"School exam information and schedules published by Management.",
- results:"Permitted result workspace. No separate Students list, profile or class-details section."
- };
- $("pageContent").classList.remove("hidden");
- $("pageContent").replaceChildren();
- const h=document.createElement("h2");h.textContent=titles[page];
- const p=document.createElement("p");p.className="muted";p.textContent=descriptions[page];
- const s=document.createElement("div");s.className="status";s.textContent="This section's secure data connection is not configured yet.";
- $("pageContent").append(h,p,s);
- $("activePage").textContent=titles[page]+" opened.";
-}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-$("loginBtn").addEventListener("click",()=>{
- $("notice").textContent="Login is not activated yet. A secure sign-in method must be configured before teachers can access school records. Do not enter or share the Admin password here.";
-});
-$("logoutBtn").addEventListener("click",()=>{
- $("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("drawer").classList.add("hidden");$("pageContent").classList.add("hidden");$("notice").textContent="Logged out of the Teacher App demo.";
- $("schoolEmail").value="";$("password").value="";
-});
+<nav id="drawer" class="drawer hidden" aria-label="Teacher navigation">
+<button data-page="attendance">📅 Attendance</button><button data-page="notes">📘 Notes</button>
+<button data-page="exams">📝 Exams</button><button data-page="results">📊 Results</button>
+<button id="logoutBtn" class="logout">↪ Logout</button>
+</nav>
+<div id="status" class="status" role="status" aria-live="polite">Please sign in with your school teacher account.</div>
+</main><footer>St. Paul Convent School · Teacher Panel</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {getFirestore,doc,getDoc,collection,query,where,getDocs,setDoc,serverTimestamp,orderBy} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {firebaseConfig} from "../firebase-config.js";
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+let teacher=null,students=[],attendanceRows=[];
+const status=m=>$("status").textContent=m;
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+const drawer=$("drawer"),menuBtn=$("menuBtn");
+menuBtn.onclick=()=>{drawer.classList.toggle("hidden");menuBtn.setAttribute("aria-expanded",String(!drawer.classList.contains("hidden")));};
+function closeMenu(){drawer.classList.add("hidden");menuBtn.setAttribute("aria-expanded","false");}
+function showSection(name){closeMenu();$("pageContent").classList.remove("hidden");$("pageContent").replaceChildren();({attendance:loadAttendance,notes:loadNotes,exams:loadExams,results:loadResults}[name]||(()=>{}))();}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showSection(b.dataset.page)));
+$("loginBtn").onclick=async()=>{const email=$("schoolEmail").value.trim(),password=$("password").value;if(!email||!password)return status("Enter your school email and password.");$("loginBtn").disabled=true;status("Signing in…");try{await signInWithEmailAndPassword(auth,email,password);}catch(e){status("Login failed: "+(e.code==="auth/invalid-credential"?"Email or password is incorrect.":e.message));}finally{$("loginBtn").disabled=false;}};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
+$("logoutBtn").onclick=async()=>{await signOut(auth);closeMenu();$("pageContent").classList.add("hidden");status("You have been logged out.");};
+onAuthStateChanged(auth,async user=>{if(!user){teacher=null;$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");return;}try{const snap=await getDoc(doc(db,"teachers",user.uid));if(!snap.exists()||snap.data().active!==true){await signOut(auth);status("This account is not enabled for Teacher Access. Please contact the school administrator.");return;}teacher={uid:user.uid,...snap.data()};teacher.assignedClasses=Array.isArray(teacher.assignedClasses)?teacher.assignedClasses:[];$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("welcome").textContent="Welcome, "+(teacher.teacherName||user.email||"Teacher");$("teacherMeta").textContent="Assigned classes: "+(teacher.assignedClasses.join(", ")||"No classes assigned");status("Signed in successfully.");}catch(e){status("Could not verify teacher access: "+e.message);await signOut(auth);}});
+function sectionHeading(title,desc){const h=document.createElement("h2");h.textContent=title;const p=document.createElement("p");p.className="muted";p.textContent=desc;$("pageContent").append(h,p);}
+function addStatus(text){const d=document.createElement("div");d.className="status";d.textContent=text;$("pageContent").append(d);}
+async function loadAttendance(){sectionHeading("Attendance","Select an assigned class and date, then mark each student.");if(!teacher.assignedClasses.length)return addStatus("No classes are assigned to your account. Contact the administrator.");const cls=document.createElement("select");cls.id="attClass";cls.add(new Option("Select class",""));teacher.assignedClasses.forEach(c=>cls.add(new Option(c,c)));const date=document.createElement("input");date.type="date";date.value=today();const load=document.createElement("button");load.className="secondary";load.textContent="Load Students";const tools=document.createElement("div");tools.className="toolbar";const present=document.createElement("button");present.textContent="Mark All Present";const absent=document.createElement("button");absent.className="secondary";absent.textContent="Mark All Absent";const save=document.createElement("button");save.className="primary";save.textContent="Save Attendance";const table=document.createElement("div");table.className="tablewrap";$("pageContent").append(cls,date,tools,table);tools.append(load,present,absent,save);function render(){table.replaceChildren();const t=document.createElement("table"),head=document.createElement("tr");["Admission No.","Student","Status"].forEach(x=>{const th=document.createElement("th");th.textContent=x;head.append(th);});const thead=document.createElement("thead");thead.append(head);const body=document.createElement("tbody");attendanceRows.forEach(r=>{const tr=document.createElement("tr");[r.admissionNo||"",r.studentName||""].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});const td=document.createElement("td"),sel=document.createElement("select");["","Present","Absent","Late","Leave"].forEach(v=>sel.add(new Option(v||"Select status",v)));sel.value=r.status||"";sel.onchange=()=>r.status=sel.value;td.append(sel);tr.append(td);body.append(tr);});t.append(thead,body);table.append(t);if(!attendanceRows.length)addStatus("No students found in this class.");}load.onclick=async()=>{const c=cls.value;if(!c)return status("Select a class first.");try{const ss=await getDocs(query(collection(db,"students"),where("className","==",c)));students=ss.docs.map(d=>({id:d.id,...d.data()}));const ref=doc(db,"attendance",date.value+"_"+encodeURIComponent(c)),old=await getDoc(ref),saved=old.exists()?old.data().records||[]:[],byId=new Map(saved.map(x=>[x.studentId,x.status]));attendanceRows=students.map(s=>({studentId:s.id,admissionNo:s.admissionNo||"",studentName:s.studentName||"",status:byId.get(s.id)||""}));render();status(attendanceRows.length+" students loaded for "+c+".");}catch(e){status("Could not load students: "+e.message);}};present.onclick=()=>{attendanceRows.forEach(r=>r.status="Present");render();};absent.onclick=()=>{attendanceRows.forEach(r=>r.status="Absent");render();};save.onclick=async()=>{if(!cls.value||!attendanceRows.length)return status("Load a class before saving.");if(attendanceRows.some(r=>!r.status))return status("Choose a status for every student.");try{await setDoc(doc(db,"attendance",date.value+"_"+encodeURIComponent(cls.value)),{date:date.value,className:cls.value,records:attendanceRows,total:attendanceRows.length,summary:attendanceRows.reduce((a,r)=>(a[r.status]=(a[r.status]||0)+1,a),{}),updatedAt:serverTimestamp(),updatedBy:teacher.uid});status("Attendance saved successfully.");}catch(e){status("Could not save attendance: "+e.message);}};}
+async function loadNotes(){sectionHeading("Notes","Published school notices and notes from the Admin Panel.");try{const snap=await getDocs(query(collection(db,"notices"),orderBy("createdAt","desc")));if(snap.empty)return addStatus("No notes have been published yet.");snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";const h=document.createElement("b");h.textContent=x.titleEn||x.title||"School Notice";const p=document.createElement("p");p.textContent=x.bodyEn||x.body||"";const date=document.createElement("small");date.className="muted";date.textContent=x.date||"";el.append(h,p,date);$("pageContent").append(el);});}catch(e){addStatus("Could not load notes: "+e.message);}}
+async function loadGeneric(collectionName,title,desc){sectionHeading(title,desc);try{const snap=await getDocs(query(collection(db,collectionName),orderBy("createdAt","desc")));if(snap.empty)return addStatus("No "+title.toLowerCase()+" have been published yet.");snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";const h=document.createElement("b");h.textContent=x.title||x.examName||x.studentName||title;const p=document.createElement("p");p.textContent=x.description||x.details||x.body||x.date||"";el.append(h,p);$("pageContent").append(el);});}catch(e){addStatus("Could not load "+title.toLowerCase()+": "+e.message);}}
+function loadExams(){return loadGeneric("exams","Exams","Exam schedules published by school management.");}
+function loadResults(){return loadGeneric("results","Results","Results published by school management.");}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));}
 </script>
-</body>
-</html>
+</body></html>
