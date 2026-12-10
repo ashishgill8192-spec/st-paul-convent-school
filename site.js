@@ -68,7 +68,7 @@ async function loadNotices() {
     const snap = await getDocs(query(collection(db, "notices"), orderBy("createdAt", "desc")));
     notices.replaceChildren();
     if (snap.empty) {
-      notices.textContent = "Abhi koi notice publish nahi hua hai.";
+      notices.textContent = "No notices have been published yet.";
       return;
     }
     snap.forEach(d => {
@@ -86,8 +86,8 @@ async function loadNotices() {
     });
   } catch (error) {
     notices.textContent = error?.code === "permission-denied"
-      ? "Notices abhi available nahi hain. Administrator ko Firebase read access publish karna hoga."
-      : "Notices load nahi ho paaye. Internet check karke dobara kholein.";
+      ? "Notices are currently unavailable. The administrator must publish the Firebase read permissions."
+      : "Notices could not be loaded. Check your internet connection and try again.";
   }
 }
 
@@ -96,7 +96,7 @@ async function loadGallery() {
     const snap = await getDocs(query(collection(db, "gallery"), orderBy("createdAt", "desc")));
     gallery.replaceChildren();
     if (snap.empty) {
-      gallery.textContent = "Abhi koi photo publish nahi hui hai.";
+      gallery.textContent = "No photos have been published yet.";
       return;
     }
     snap.forEach(d => {
@@ -117,7 +117,7 @@ async function loadGallery() {
     });
   } catch (error) {
     gallery.textContent = error?.code === "permission-denied"
-      ? "Gallery abhi available nahi hai. Administrator ko Firebase read access publish karna hoga."
-      : "Gallery load nahi ho paayi. Internet check karke dobara kholein.";
+      ? "The gallery is currently unavailable. The administrator must publish the Firebase read permissions."
+      : "The gallery could not be loaded. Check your internet connection and try again.";
   }
 }
