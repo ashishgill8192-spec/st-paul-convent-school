@@ -190,3 +190,26 @@ footer a{color:var(--school-gold-light)}
 
 /* Respect hidden state for parent logout until authentication is confirmed */
 #school-navigation #parentLogout[hidden]{display:none!important}
+
+/* Interactive class-wise fee calculator */
+.fee-intro{color:var(--school-muted);line-height:1.6}
+.fee-calculator{max-width:650px;margin:22px auto;padding:22px;border:1px solid var(--school-line);border-radius:18px;background:linear-gradient(145deg,#fff 0%,#faf7ef 100%);box-shadow:0 12px 30px #142b4a12}
+.fee-calculator>label{display:block;margin-bottom:9px;color:var(--school-navy);font-weight:800}
+.fee-calculator select{width:100%;padding:15px 14px;border:1.5px solid #c6a45a;border-radius:11px;background:#fff;color:var(--school-navy);font:600 16px inherit;outline-offset:2px}
+.fee-result{margin-top:22px;padding:20px;border-radius:15px;background:#fff;border:1px solid #e8e2d5}
+.fee-result-kicker{margin:0;color:#9b7835;font-size:11px;font-weight:800;letter-spacing:1.7px}
+.fee-result h3{margin:5px 0 16px;color:var(--school-navy);font-size:25px}
+.fee-line{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #eee8dc;color:#475569}
+.fee-line strong{color:var(--school-navy);text-align:right;white-space:nowrap}
+.fee-total{margin-top:3px;font-weight:800;color:var(--school-navy)}
+.fee-total strong{font-size:19px}
+.fee-concession{display:flex;flex-direction:column;gap:6px;margin:18px 0;padding:16px;border-radius:12px;background:#f1f5ed;border:1px solid #d8e4ce}
+.fee-concession span{font-size:10px;font-weight:800;letter-spacing:1.3px;color:#48643e}
+.fee-concession strong{font-size:22px;color:#315b35}
+.fee-concession small{line-height:1.5;color:#536b50}
+.fee-payable{border:0;padding-bottom:3px;font-weight:800;color:var(--school-navy)}
+.fee-payable strong{font-size:18px;white-space:normal}
+.fee-exam-note{margin:16px 0 0;padding:12px;border-radius:9px;background:#f8f3e7;color:#725a2e;font-weight:700}
+.fee-prompt{margin:16px 0 0;text-align:center;color:var(--school-muted);font-size:14px}
+.fee-policy{margin:18px 2px 0;padding:16px 18px;border-left:4px solid var(--school-gold);border-radius:0 10px 10px 0;background:#f8f4e9;color:#4b5563;line-height:1.65}
+@media(max-width:420px){.fee-calculator{padding:15px}.fee-result{padding:15px}.fee-line{font-size:14px}.fee-concession strong{font-size:20px}}
