@@ -107,7 +107,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 </form></section>
 <section id="fees" hidden>
 <h2>School Fee Details</h2>
-<p class="fee-intro">Apni class select karke school fees aur annual payment par milne wala concession dekhein.</p>
+<p class="fee-intro">Select your class to view the school fee details and the concession available for full-year payment.</p>
 <div class="fee-calculator">
   <label for="feeClass">Select Your Class</label>
   <select id="feeClass">
@@ -124,13 +124,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
     <div class="fee-line"><span>Annual School Fee (12 months)</span><strong id="feeAnnual"></strong></div>
     <div class="fee-line"><span>Registration Fee (included)</span><strong>₹4,500</strong></div>
     <div class="fee-line fee-total"><span>Total School Fee</span><strong id="feeTotal"></strong></div>
-    <div class="fee-concession"><span>FULL-YEAR PAYMENT BENEFIT</span><strong id="feeSaving"></strong><small>Ek saath poori school fee jama karne par 1 month ki school fee ka concession milega.</small></div>
+    <div class="fee-concession"><span>FULL-YEAR PAYMENT BENEFIT</span><strong id="feeSaving"></strong><small>Pay the full year's school fees in one instalment and receive a concession equal to one month's school fee.</small></div>
     <div class="fee-line fee-payable"><span>School Fee After Concession</span><strong id="feePayable"></strong></div>
-    <p class="fee-exam-note">Exam Fees: Extra (School Fees ke alag)</p>
+    <p class="fee-exam-note">Examination Fee: Additional (not included in the school fee)</p>
   </div>
-  <p id="feePrompt" class="fee-prompt">Class select karne par fee details yahan dikhenge.</p>
+  <p id="feePrompt" class="fee-prompt">Select a class to view the fee details here.</p>
 </div>
-<p class="fee-policy">**Fee Concession:** Jo student poore saal ki school fees ek saath jama karega, use 1 month ki school fee ke barabar concession diya jayega. Exam fees alag se jama hongi.</p>
+<p class="fee-policy">**Fee Concession:** Students who pay the full year's school fees in one instalment will receive a concession equal to one month's school fee. Examination fees must be paid separately.</p>
 </section>
 <section id="fee-payment" hidden>
 <h2>Pay School Fees Online</h2>
@@ -188,7 +188,7 @@ feeClassSelect.addEventListener("change", () => {
   feePrompt.hidden = true;
 });
 </script>
-<script type="module" src="site.js?v=44"></script>
+<script type="module" src="site.js?v=45"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
@@ -252,7 +252,7 @@ let installPrompt;
 const installButton = document.getElementById("installApp");
 const installNavButton = document.getElementById("installAppNav");
 function startInstall() {
-  if (!installPrompt) { alert("Install prompt is not available in this browser. Chrome ke ⋮ menu mein jaakar Install app ya Add to Home screen chuniye. Agar app pehle se installed hai, toh yeh option dobara nahi dikhega."); return; }
+  if (!installPrompt) { alert("Install prompt is not available in this browser. Open the Chrome menu (⋮) and select Install app or Add to Home screen. If the app is already installed, this option may not appear again."); return; }
   installPrompt.prompt();
   installPrompt.userChoice.then(() => { installPrompt = null; });
 }
