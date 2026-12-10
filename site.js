@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getFirestore, collection, getDocs, query, orderBy, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, orderBy, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -47,14 +47,18 @@ if (admissionForm) {
     button.textContent = "Submitting…";
     status.textContent = "Submitting your enquiry securely…";
     try {
-      await addDoc(collection(db, "inquiries"), inquiry);
+      await setDoc(doc(db, "inquiries", mobile), inquiry);
       admissionForm.reset();
+      admissionForm.hidden = true;
       status.textContent = "Submitted";
+      status.classList.add("admission-submitted");
     } catch (error) {
       console.error("Admission enquiry submission failed:", error);
       status.textContent = error?.code === "permission-denied"
-        ? "Submission is not enabled yet. School administrator must publish the latest Firebase security rules."
-        : "Enquiry could not be submitted. Please check your internet connection and try again.";
+        ? "This mobile number has already submitted an enquiry, or submission is not enabled. Please contact the school."
+        : error?.code === "already-exists"
+          ? "This mobile number has already submitted an enquiry."
+          : "Enquiry could not be submitted. Please check your internet connection and try again.";
     } finally {
       button.disabled = false;
       button.textContent = "Submit Admission Enquiry";
