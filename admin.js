@@ -10,6 +10,20 @@ const $=id=>document.getElementById(id);
 const status=m=>{const el=$("status");if(el)el.textContent=m;};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const hasHindi=text=>/[\u0900-\u097F]/.test(text||"");
+function applyModuleView(){
+  const view=new URLSearchParams(location.search).get("view");
+  const groups={
+    enquiries:["enquirySection"],
+    notices:["noticeSection","noticeListSection"],
+    gallery:["gallerySection","galleryListSection"]
+  };
+  const all=["noticeSection","gallerySection","enquirySection","noticeListSection","galleryListSection"];
+  if(!groups[view])return;
+  all.forEach(id=>{const el=$(id);if(el)el.hidden=!groups[view].includes(id);});
+  const labels={enquiries:"Admission Enquiries",notices:"Notices",gallery:"Gallery"};
+  const heading=document.querySelector(".panel>h2");if(heading)heading.textContent=labels[view];
+}
+
 
 status("Admin panel ready. Enter your authorized email and password.");
 $("loginBtn").addEventListener("click",async()=>{
@@ -48,7 +62,7 @@ onAuthStateChanged(auth,async user=>{
     status("This account is not authorized as school admin.");return;
   }
   $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");
-  $("who").textContent=user.email||"Admin";status("Logged in. Loading records…");
+  $("who").textContent=user.email||"Admin";applyModuleView();status("Logged in. Loading records…");
   try{await refresh();status("Admin panel loaded successfully.");}
   catch(e){status("Login ho gaya, lekin records load nahi hue: "+e.message);}
 },e=>status("Authentication error: "+e.message));
