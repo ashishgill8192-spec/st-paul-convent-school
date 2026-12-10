@@ -1,12 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
+    function signedIn() { return request.auth != null; }
     function isAdmin() {
-      return signedIn() &&
-        request.auth.uid == "NgCYxYpuhYhsuu9Nb7rz4GpMRwr1";
+      return signedIn() && request.auth.uid == "NgCYxYpuhYhsuu9Nb7rz4GpMRwr1";
+    }
+    function teacherPath() {
+      return /databases/$(database)/documents/teachers/$(request.auth.uid);
+    }
+    function isActiveTeacher() {
+      return signedIn() && exists(teacherPath()) && get(teacherPath()).data.active == true;
+    }
+    function hasAssignedClass(className) {
+      return isActiveTeacher()
+        && get(teacherPath()).data.assignedClasses is list
+        && get(teacherPath()).data.assignedClasses.hasAny([className]);
+    }
+
+    match /teachers/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update, delete: if isAdmin();
     }
 
     match /notices/{id} {
@@ -20,32 +33,48 @@ service cloud.firestore {
     }
 
     match /students/{id} {
-      allow read, create, update, delete: if isAdmin();
+      allow read: if isAdmin() || hasAssignedClass(resource.data.className);
+      allow create, update, delete: if isAdmin();
     }
 
-    match /attendance/{id} {\n      allow read, create, update, delete: if isAdmin();\n    }\n\n    match /inquiries/{id} {
-      allow create: if id == request.resource.data.mobile &&
-        request.resource.data.keys().hasOnly([
+    match /attendance/{id} {
+      allow read: if isAdmin() || hasAssignedClass(resource.data.className);
+      allow create, update: if isAdmin() || hasAssignedClass(request.resource.data.className);
+      allow delete: if isAdmin();
+    }
+
+    match /exams/{id} {
+      allow read: if isAdmin() || isActiveTeacher();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /results/{id} {
+      allow read: if isAdmin() || isActiveTeacher();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /inquiries/{id} {
+      allow create: if id == request.resource.data.mobile
+        && request.resource.data.keys().hasOnly([
           "studentName", "dob", "classApplying", "parentName",
           "mobile", "previousSchool", "address", "createdAt"
-        ]) &&
-        request.resource.data.studentName is string &&
-        request.resource.data.studentName.size() > 0 &&
-        request.resource.data.studentName.size() <= 100 &&
-        request.resource.data.dob is string &&
-        request.resource.data.classApplying is string &&
-        request.resource.data.parentName is string &&
-        request.resource.data.parentName.size() > 0 &&
-        request.resource.data.parentName.size() <= 100 &&
-        request.resource.data.mobile is string &&
-        request.resource.data.mobile.matches('^[0-9]{10}$') &&
-        request.resource.data.previousSchool is string &&
-        request.resource.data.previousSchool.size() <= 150 &&
-        request.resource.data.address is string &&
-        request.resource.data.address.size() > 0 &&
-        request.resource.data.address.size() <= 500 &&
-        request.resource.data.createdAt == request.time;
-
+        ])
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() > 0
+        && request.resource.data.studentName.size() <= 100
+        && request.resource.data.dob is string
+        && request.resource.data.classApplying is string
+        && request.resource.data.parentName is string
+        && request.resource.data.parentName.size() > 0
+        && request.resource.data.parentName.size() <= 100
+        && request.resource.data.mobile is string
+        && request.resource.data.mobile.matches('^[0-9]{10}$')
+        && request.resource.data.previousSchool is string
+        && request.resource.data.previousSchool.size() <= 150
+        && request.resource.data.address is string
+        && request.resource.data.address.size() > 0
+        && request.resource.data.address.size() <= 500
+        && request.resource.data.createdAt == request.time;
       allow read, delete: if isAdmin();
       allow update: if false;
     }
