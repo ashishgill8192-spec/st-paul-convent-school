@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a">
+<title>Teacher App | St. Paul Convent School</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172638}
+header{background:#12345a;color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;font-size:18px}.sub{font-size:12px;color:#d7e4f2;margin-top:4px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:11px 14px;font-weight:700}
+.menuBtn{background:#244e78;color:#fff;font-size:20px}
+main{max-width:760px;margin:auto;padding:16px}
+.panel{background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:17px;margin:12px 0}
+h1{font-size:21px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}
+.muted{color:#68798c;font-size:13px;line-height:1.5}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px;font:inherit}
+.primary{background:#164a7d;color:white;width:100%}.hidden{display:none!important}
+.drawer{background:#fff;border:1px solid #dce4ed;border-radius:12px;padding:8px;margin-top:10px;box-shadow:0 8px 24px #102b4818}
+.drawer button{width:100%;text-align:left;background:#f0f4f8;color:#173b60;margin:4px 0;padding:14px}
+.drawer button.logout{background:#fff0f0;color:#a42e35}
+.tile{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e0e7ef;border-radius:11px;margin:9px 0;background:#fff}
+.tile .ico{font-size:23px;width:32px;text-align:center}.tile b{display:block}.tile small{display:block;color:#68798c;margin-top:4px}
+.status{padding:11px;border-radius:8px;background:#edf3f9;font-size:13px;line-height:1.5;white-space:pre-wrap}
+footer{text-align:center;color:#758397;font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">St. Paul Convent School</div><div class="sub">Teacher App</div></div><button id="menuBtn" class="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button></header>
+<main>
+<section id="login" class="panel">
+<h1>Teacher Login</h1>
+<p class="muted">School-authorised teacher access only.</p>
+<label for="schoolEmail">School Gmail</label><input id="schoolEmail" type="email" autocomplete="username" placeholder="School Gmail address">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn" class="primary" type="button">Login</button>
+<p class="muted">Login activation is pending. The shared school password will not be displayed or stored in this app.</p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><h1>Teacher Dashboard</h1><p class="muted">Choose a section from the three-line menu.</p><div id="activePage" class="status">Open the ☰ menu to access your permitted sections.</div></div>
+<div id="pageContent" class="panel hidden"></div>
+</section>
+<div id="drawer" class="drawer hidden" aria-label="Teacher menu">
+<button data-page="attendance">📅 Attendance</button>
+<button data-page="notes">📘 Notes</button>
+<button data-page="exams">📝 Exams</button>
+<button data-page="results">📊 Results</button>
+<button class="logout" id="logoutBtn">↪ Logout</button>
+</div>
+<div id="notice" class="status">Teacher App interface created. Secure teacher sign-in and live data access still need to be configured.</div>
+</main>
+<footer>St. Paul Convent School · Teacher Panel</footer>
+<script>
+const $=id=>document.getElementById(id);
+const menu=$("drawer"),menuBtn=$("menuBtn");
+menuBtn.addEventListener("click",()=>{menu.classList.toggle("hidden");menuBtn.setAttribute("aria-expanded",String(!menu.classList.contains("hidden")));});
+function showPage(page){
+ menu.classList.add("hidden");menuBtn.setAttribute("aria-expanded","false");
+ const titles={attendance:"Attendance",notes:"Notes",exams:"Exams",results:"Results"};
+ const descriptions={
+ attendance:"Attendance workspace. Access will be limited to authorised class duties. No separate Students directory.",
+ notes:"Published notes from the Admin Panel only. Teachers cannot upload, edit or delete notes.",
+ exams:"School exam information and schedules published by Management.",
+ results:"Permitted result workspace. No separate Students list, profile or class-details section."
+ };
+ $("pageContent").classList.remove("hidden");
+ $("pageContent").replaceChildren();
+ const h=document.createElement("h2");h.textContent=titles[page];
+ const p=document.createElement("p");p.className="muted";p.textContent=descriptions[page];
+ const s=document.createElement("div");s.className="status";s.textContent="This section's secure data connection is not configured yet.";
+ $("pageContent").append(h,p,s);
+ $("activePage").textContent=titles[page]+" opened.";
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("loginBtn").addEventListener("click",()=>{
+ $("notice").textContent="Login is not activated yet. A secure sign-in method must be configured before teachers can access school records. Do not enter or share the Admin password here.";
+});
+$("logoutBtn").addEventListener("click",()=>{
+ $("dashboard").classList.add("hidden");$("login").classList.remove("hidden");$("drawer").classList.add("hidden");$("pageContent").classList.add("hidden");$("notice").textContent="Logged out of the Teacher App demo.";
+ $("schoolEmail").value="";$("password").value="";
+});
+</script>
+</body>
+</html>
