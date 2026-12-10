@@ -49,7 +49,7 @@ if (admissionForm) {
     try {
       await addDoc(collection(db, "inquiries"), inquiry);
       admissionForm.reset();
-      status.textContent = "Your admission enquiry has been submitted successfully. The school will contact you.";
+      status.textContent = "Submitted";
     } catch (error) {
       console.error("Admission enquiry submission failed:", error);
       status.textContent = error?.code === "permission-denied"
