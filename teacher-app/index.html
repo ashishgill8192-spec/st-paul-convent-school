@@ -138,7 +138,7 @@ async function loadStudentResults(){
   const q=search.value.trim().toLowerCase();
   const matches=students.filter(s=>(s.studentName||s.name||"").toLowerCase().includes(q));
   if(!matches.length){studentList.textContent=q?"No matching student found.":"Type a student's name to search.";return;}
-  matches.slice(0,30).forEach(s=>{const btn=document.createElement("button");btn.className="secondary";btn.style.display="block";btn.style.width="100%";btn.style.textAlign="left";btn.style.margin="5px 0";btn.textContent=(s.studentName||s.name||"Student")+(s.admissionNo?" · "+s.admissionNo:"");btn.onclick=()=>selectStudent(s);studentList.append(btn);});
+  matches.slice(0,30).forEach(s=>{const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.style.display="block";btn.style.width="100%";btn.style.textAlign="left";btn.style.margin="5px 0";btn.textContent=(s.studentName||s.name||"Student")+(s.admissionNo?" · "+s.admissionNo:"");btn.addEventListener("click",()=>selectStudent(s));studentList.append(btn);});
  }
  async function loadClassStudents(){
   students=[];selectedStudent=null;editor.classList.add("hidden");studentList.textContent="Loading students…";
@@ -170,12 +170,24 @@ async function loadStudentResults(){
   const hint=document.createElement("p");hint.className="muted";hint.textContent="Each subject is out of 100 marks. Fill all subjects in an examination to calculate its total and percentage. You can save marks gradually.";tableWrap.append(hint);
  }
  async function selectStudent(s){
-  selectedStudent=s;subjectList=subjectsForClass(classSelect.value);
+  selectedStudent=s;
+  subjectList=subjectsForClass(classSelect.value);
   marksRecord={studentId:s.id,studentName:s.studentName||s.name||"Student",admissionNo:s.admissionNo||"",className:classSelect.value,exams:{}};
-  try{const saved=await getDocs(query(collection(db,"examMarks"),where("className","==",classSelect.value)));const match=saved.docs.find(d=>d.data().studentId===s.id)||saved.docs.find(d=>d.id===s.id);if(match){const old=match.data();marksRecord={...marksRecord,...old,exams:old.exams||{}};}}
-  catch(e){status("Could not load saved marks: "+e.message);return;}
   studentTitle.textContent=marksRecord.studentName+(marksRecord.admissionNo?" · "+marksRecord.admissionNo:"")+" · "+marksRecord.className;
-  editor.classList.remove("hidden");renderMatrix();status("Student selected. Enter marks in the examination table.");
+  editor.classList.remove("hidden");
+  renderMatrix();
+  status("Student selected. Loading previously saved marks…");
+  try{
+   const saved=await getDoc(doc(db,"examMarks",s.id));
+   if(saved.exists()){
+    const old=saved.data();
+    marksRecord={...marksRecord,...old,exams:old.exams||{}};
+    renderMatrix();
+   }
+   status("Marks table is ready. Enter marks and press Save Student Result.");
+  }catch(e){
+   status("Marks table is open, but saved marks could not be loaded: "+e.message);
+  }
  }
  save.onclick=async()=>{
   if(!selectedStudent)return status("Search and select a student first.");
