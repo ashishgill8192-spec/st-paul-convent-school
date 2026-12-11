@@ -19,7 +19,7 @@ h1{font-size:23px;margin:0 0 8px}h2{font-size:18px;margin:0 0 10px}.muted{color:
 label{display:block;font-weight:700;font-size:13px;margin:9px 0 5px}
 input,select{width:100%;padding:13px;border:1px solid #d8dce2;border-radius:9px;margin:4px 0 12px;font:inherit;background:#fff}
 .primary{background:#102b4a;color:white;width:100%}.secondary{background:#f3ead6;color:#8a5b13}.danger{background:#fff0f0;color:#a42e35}.hidden{display:none!important}
-.drawer{background:#fff;border:1px solid #e8e0d2;border-radius:12px;padding:8px;margin:10px 0;box-shadow:0 8px 24px #102b4818}
+.drawer{position:relative;z-index:20;background:#fff;border:1px solid #e8e0d2;border-radius:12px;padding:8px;margin:10px 0;box-shadow:0 8px 24px #102b4818}
 .drawer button{width:100%;text-align:left;background:#f8f6f1;color:#173b60;margin:4px 0;padding:14px;border:1px solid #eee6d8}
 .drawer button.logout{background:#fff0f0;color:#a42e35}
 .welcome-panel{background:linear-gradient(135deg,#102b4a,#294f70);color:#fff;border-radius:16px;padding:22px;margin:2px 0 26px;box-shadow:0 12px 25px #102b4a20}
@@ -40,6 +40,11 @@ footer{text-align:center;color:#eaf0f7;font-size:12px;padding:22px 16px;backgrou
 <body>
 <header><img class="schoolLogo" src="https://res.cloudinary.com/lp8251sr/image/upload/v1796740764/Screenshot_20261208-200847_Photos.png" alt="St. Paul Convent School logo"><div><p class="eyebrow">LEARN · GROW · SHINE</p><div class="brand">St. Paul Convent School</div><div class="sub">Providing Quality Education for Bright Futures</div></div></header><div class="menuBar"><button id="menuBtn" class="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button><span>School Menu · Teacher Portal</span></div>
 <main>
+<nav id="drawer" class="drawer hidden" aria-label="Teacher navigation">
+<button data-page="attendance">📅 Attendance</button><button data-page="notes">📘 Notes</button>
+<button data-page="exams">📝 Exams</button><button data-page="results">📊 Results</button>
+<button id="logoutBtn" class="logout">↪ Logout</button>
+</nav>
 <section id="login" class="panel">
 <h1>Login</h1><p class="muted">Admin: use your existing Admin Panel Gmail and password. Teachers: use your individual school account.</p>
 <label for="schoolEmail">School Email</label><input id="schoolEmail" type="email" autocomplete="username" placeholder="Enter school email">
@@ -57,11 +62,6 @@ footer{text-align:center;color:#eaf0f7;font-size:12px;padding:22px 16px;backgrou
 </div>
 <section id="pageContent" class="panel hidden"></section>
 </section>
-<nav id="drawer" class="drawer hidden" aria-label="Teacher navigation">
-<button data-page="attendance">📅 Attendance</button><button data-page="notes">📘 Notes</button>
-<button data-page="exams">📝 Exams</button><button data-page="results">📊 Results</button>
-<button id="logoutBtn" class="logout">↪ Logout</button>
-</nav>
 <div id="status" class="status" role="status" aria-live="polite">Please sign in with your school teacher account.</div>
 </main><footer><strong>St. Paul Convent School</strong><br>Teacher & Admin Access Portal<br>Learn · Grow · Shine</footer>
 <script type="module">
