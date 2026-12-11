@@ -163,11 +163,23 @@ async function loadStudentResults(){
   const thead=document.createElement("thead");thead.append(head);const body=document.createElement("tbody");
   examNames.forEach(exam=>{
    ensureExam(exam);const tr=document.createElement("tr");const name=document.createElement("th");name.textContent=exam;tr.append(name);
-   subjectList.forEach(subject=>{const td=document.createElement("td");const input=document.createElement("input");input.type="number";input.min="0";input.max="100";input.step="0.5";input.inputMode="decimal";input.placeholder="0–100";input.value=marksRecord.exams[exam][subject];input.style.width="76px";input.style.margin="0";input.oninput=()=>{marksRecord.exams[exam][subject]=input.value;updateRowTotals(exam,totalCell);};td.append(input);tr.append(td);});
+   subjectList.forEach(subject=>{const td=document.createElement("td");const input=document.createElement("input");input.type="number";input.min="0";input.max="100";input.step="0.5";input.inputMode="decimal";input.placeholder="0–100";input.value=marksRecord.exams[exam][subject];input.style.width="76px";input.style.margin="0";input.oninput=()=>{marksRecord.exams[exam][subject]=input.value;updateRowTotals(exam,totalCell);updateYearlySummary();};td.append(input);tr.append(td);});
    const totalCell=document.createElement("td");totalCell.style.minWidth="125px";totalCell.textContent="—";tr.append(totalCell);updateRowTotals(exam,totalCell);body.append(tr);
   });
   table.append(thead,body);tableWrap.append(table);
   const hint=document.createElement("p");hint.className="muted";hint.textContent="Each subject is out of 100 marks. Fill all subjects in an examination to calculate its total and percentage. You can save marks gradually.";tableWrap.append(hint);
+  const yearly=document.createElement("div");yearly.className="status";yearly.style.marginTop="16px";yearly.style.fontWeight="700";yearly.id="yearlyMarksSummary";tableWrap.append(yearly);updateYearlySummary();
+ }
+ function updateYearlySummary(){
+  const allValues=examNames.flatMap(ex=>subjectList.map(sub=>marksRecord.exams?.[ex]?.[sub]));
+  const entered=allValues.filter(v=>v!==""&&v!==undefined&&v!==null&&Number.isFinite(Number(v)));
+  const total=entered.reduce((sum,v)=>sum+Number(v),0);
+  const maxTotal=examNames.length*subjectList.length*100;
+  const complete=entered.length===allValues.length;
+  const pct=complete?(total/maxTotal*100).toFixed(2)+"%":"Complete all four exams to calculate yearly percentage";
+  const summary=tableWrap.querySelector("#yearlyMarksSummary");
+  if(summary)summary.textContent="YEARLY TOTAL: "+total+" / "+maxTotal+" marks · "+pct;
+ }
  }
  async function selectStudent(s){
   selectedStudent=s;
