@@ -102,7 +102,7 @@ async function loadStudentResults(){
  const print=document.createElement("button");print.className="secondary";print.textContent="Print Result";
  $("pageContent").append(classSelect,search,studentList,editor);
  editor.append(studentTitle,tableWrap,save,print);
- const classBand=c=>{const m=String(c).match(/(?:class\\s*)?(\\d+)/i);return m?Number(m[1]):null;};
+ const classBand=c=>{const m=String(c).match(/(?:class\s*)?(\d+)/i);return m?Number(m[1]):null;};
  function subjectsForClass(c){const n=classBand(c);if(n!==null&&n>=1&&n<=5)return [...baseSubjects,"Moral"];if(n!==null&&n>=6&&n<=8)return [...baseSubjects,"Practical"];return [...baseSubjects];}
  function renderStudents(){
   studentList.replaceChildren();
