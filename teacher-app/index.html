@@ -79,25 +79,31 @@ menuBtn.onclick=()=>{drawer.classList.toggle("hidden");menuBtn.setAttribute("ari
 function closeMenu(){drawer.classList.add("hidden");menuBtn.setAttribute("aria-expanded","false");}
 function returnToDashboard(){
  closeMenu();
+ $("pageContent").style.display="none";
  $("pageContent").classList.add("hidden");
  $("pageContent").replaceChildren();
+ $("dashboardHome").style.display="";
  $("dashboardHome").classList.remove("hidden");
+ window.scrollTo(0,0);
 }
 function showSection(name){
  closeMenu();
+ $("dashboardHome").style.display="none";
  $("dashboardHome").classList.add("hidden");
+ $("pageContent").style.display="block";
  $("pageContent").classList.remove("hidden");
  $("pageContent").replaceChildren();
+ if(!history.state||!history.state.teacherSection){history.pushState({teacherSection:name},"","#"+name);}
+ ({attendance:loadAttendance,notes:loadNotes,exams:loadExams,results:loadStudentResults}[name]||(()=>{}))();
  const back=document.createElement("button");
  back.className="secondary";
  back.textContent="← Back to Dashboard";
- back.style.marginBottom="16px";
- back.onclick=()=>{if(history.state&&history.state.teacherSection){history.back();}else{returnToDashboard();}};
- $("pageContent").append(back);
- if(!history.state||!history.state.teacherSection){history.pushState({teacherSection:name},"","#"+name);}
- ({attendance:loadAttendance,notes:loadNotes,exams:loadExams,results:loadStudentResults}[name]||(()=>{}))();
+ back.style.cssText="display:block;width:100%;margin:0 0 18px;padding:14px;font-weight:700;";
+ back.onclick=()=>returnToDashboard();
+ $("pageContent").prepend(back);
+ window.scrollTo(0,0);
 }
-window.addEventListener("popstate",()=>{if(!$("pageContent").classList.contains("hidden"))returnToDashboard();});
+window.addEventListener("popstate",()=>{if($("pageContent").style.display!=="none"&&!$("pageContent").classList.contains("hidden"))returnToDashboard();});
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showSection(b.dataset.page)));
 $("loginBtn").onclick=async()=>{const email=$("schoolEmail").value.trim(),password=$("password").value;if(!email||!password)return status("Enter your school email and password.");$("loginBtn").disabled=true;status("Signing in…");try{await signInWithEmailAndPassword(auth,email,password);}catch(e){status("Login failed: "+(e.code==="auth/invalid-credential"?"Email or password is incorrect.":e.message));}finally{$("loginBtn").disabled=false;}};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
