@@ -87,54 +87,63 @@ async function loadAttendance(){sectionHeading("Attendance","Select an assigned 
 async function loadNotes(){sectionHeading("Notes","Published school notices and notes from the Admin Panel.");try{const snap=await getDocs(query(collection(db,"notices"),orderBy("createdAt","desc")));if(snap.empty)return addStatus("No notes have been published yet.");snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";const h=document.createElement("b");h.textContent=x.titleEn||x.title||"School Notice";const p=document.createElement("p");p.textContent=x.bodyEn||x.body||"";const date=document.createElement("small");date.className="muted";date.textContent=x.date||"";el.append(h,p,date);$("pageContent").append(el);});}catch(e){addStatus("Could not load notes: "+e.message);}}
 async function loadGeneric(collectionName,title,desc){sectionHeading(title,desc);try{const snap=await getDocs(query(collection(db,collectionName),orderBy("createdAt","desc")));if(snap.empty)return addStatus("No "+title.toLowerCase()+" have been published yet.");snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";const h=document.createElement("b");h.textContent=x.title||x.examName||x.studentName||title;const p=document.createElement("p");p.textContent=x.description||x.details||x.body||x.date||"";el.append(h,p);$("pageContent").append(el);});}catch(e){addStatus("Could not load "+title.toLowerCase()+": "+e.message);}}
 async function loadExams(){
- sectionHeading("Exam Marks Entry","Choose a class, exam and subject. Enter marks separately for every student, then save.");
+ sectionHeading("Student Result Entry","Search a student, enter subject-wise marks for each examination, and save the report.");
  if(!teacher.assignedClasses.length)return addStatus("No classes are assigned to your account.");
- const cls=document.createElement("select");cls.add(new Option("Select class",""));teacher.assignedClasses.forEach(x=>cls.add(new Option(x,x)));
- const exam=document.createElement("input");exam.placeholder="Exam name (e.g. Unit Test 1)";
- const subject=document.createElement("input");subject.placeholder="Subject (e.g. Mathematics)";
- const max=document.createElement("input");max.type="number";max.min="1";max.max="1000";max.placeholder="Maximum marks (e.g. 100)";
- const load=document.createElement("button");load.className="secondary";load.textContent="Load Students";
- const save=document.createElement("button");save.className="primary";save.textContent="Save Marks";
- const controls=document.createElement("div");controls.append(cls,exam,subject,max,load,save);
- const table=document.createElement("div");table.className="tablewrap";
- $("pageContent").append(controls,table);
- let rows=[];
- load.onclick=async()=>{
-  if(!cls.value||!exam.value.trim()||!subject.value.trim()||!(Number(max.value)>0))return status("Select class and enter exam name, subject and maximum marks.");
-  try{
-   const snap=await getDocs(query(collection(db,"students"),where("className","==",cls.value)));
-   const existing=await getDocs(query(collection(db,"examMarks"),where("className","==",cls.value)));
-   const found=existing.docs.find(d=>d.data().examName===exam.value.trim()&&d.data().subject===subject.value.trim());
-   const previous=new Map((found?.data().records||[]).map(x=>[x.studentId,x.marks]));
-   rows=snap.docs.map(d=>({studentId:d.id,studentName:d.data().studentName||d.data().name||"Student",admissionNo:d.data().admissionNo||"",marks:previous.get(d.id)??""}));
-   render();status(rows.length+" students loaded. Enter marks for each student.");
-  }catch(e){status("Could not load students/previous marks: "+e.message);}
- };
- function render(){
-  table.replaceChildren();const t=document.createElement("table"),head=document.createElement("tr");
-  ["Admission No.","Student Name","Marks"].forEach(x=>{const th=document.createElement("th");th.textContent=x;head.append(th);});
-  const thead=document.createElement("thead");thead.append(head);const body=document.createElement("tbody");
-  rows.forEach(r=>{const tr=document.createElement("tr");[r.admissionNo,r.studentName].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
-   const td=document.createElement("td"),inp=document.createElement("input");inp.type="number";inp.min="0";inp.max=String(Number(max.value));inp.step="0.5";inp.placeholder=" / "+max.value;inp.value=r.marks;inp.style.width="95px";inp.style.margin="0";inp.oninput=()=>r.marks=inp.value;td.append(inp);tr.append(td);body.append(tr);
-  });t.append(thead,body);table.append(t);if(!rows.length)addStatus("No students found in this class.");
+ const classSelect=document.createElement("select");classSelect.add(new Option("Select class",""));teacher.assignedClasses.forEach(x=>classSelect.add(new Option(x,x)));
+ const search=document.createElement("input");search.type="search";search.placeholder="Search student name...";
+ const studentList=document.createElement("div");studentList.className="item";
+ const examNames=["UT 1","UT 2","Half Yearly","Final Examination"];
+ const baseSubjects=["Hindi","English","Maths","SST","Computer","Science","GK","Hindi Grammar","English Grammar","Drawing"];
+ let selectedStudent=null,marksRecord={};
+ const editor=document.createElement("div");editor.className="hidden";
+ const studentTitle=document.createElement("h2");
+ const examTabs=document.createElement("div");examTabs.className="toolbar";
+ const tableWrap=document.createElement("div");tableWrap.className="tablewrap";
+ const totals=document.createElement("div");
+ const save=document.createElement("button");save.className="primary";save.textContent="Save Student Result";
+ const print=document.createElement("button");print.className="secondary";print.textContent="Print Result";
+ $("pageContent").append(classSelect,search,studentList,editor);
+ editor.append(studentTitle,examTabs,tableWrap,totals,save,print);
+ let currentExam=examNames[0],subjectList=[];
+ const classBand=c=>{const m=String(c).match(/(?:class\s*)?(\d+)/i);return m?Number(m[1]):null;};
+ function subjectsForClass(c){const n=classBand(c);if(n!==null&&n>=1&&n<=5)return [...baseSubjects,"Moral"];if(n!==null&&n>=6&&n<=8)return [...baseSubjects,"Practical"];return [...baseSubjects];}
+ function renderStudents(){
+  studentList.replaceChildren();
+  if(!classSelect.value){studentList.textContent="Select a class to search students.";return;}
+  const q=search.value.trim().toLowerCase();
+  const matches=students.filter(s=>(s.studentName||s.name||"").toLowerCase().includes(q));
+  if(!matches.length){studentList.textContent=q?"No matching student found.":"Type a student's name to search.";return;}
+  matches.slice(0,30).forEach(s=>{const b=document.createElement("button");b.className="secondary";b.style.display="block";b.style.width="100%";b.style.textAlign="left";b.style.margin="5px 0";b.textContent=(s.studentName||s.name||"Student")+(s.admissionNo?" · "+s.admissionNo:"");b.onclick=()=>selectStudent(s);studentList.append(b);});
+ }
+ async function loadClassStudents(){students=[];selectedStudent=null;editor.classList.add("hidden");studentList.textContent="Loading students…";if(!classSelect.value)return;try{const snap=await getDocs(query(collection(db,"students"),where("className","==",classSelect.value)));students=snap.docs.map(d=>({id:d.id,...d.data()}));renderStudents();}catch(e){studentList.textContent="Could not load students: "+e.message;}}
+ classSelect.onchange=()=>{search.value="";loadClassStudents();};search.oninput=renderStudents;
+ function ensureExam(examName){if(!marksRecord.exams)marksRecord.exams={};if(!marksRecord.exams[examName])marksRecord.exams[examName]={};subjectList.forEach(s=>{if(marksRecord.exams[examName][s]===undefined)marksRecord.exams[examName][s]="";});}
+ function renderExamTabs(){examTabs.replaceChildren();examNames.forEach(name=>{const b=document.createElement("button");b.className=name===currentExam?"primary":"secondary";b.textContent=name;b.onclick=()=>{currentExam=name;renderExamTabs();renderMarksTable();};examTabs.append(b);});}
+ function renderMarksTable(){
+  ensureExam(currentExam);tableWrap.replaceChildren();const t=document.createElement("table");t.style.minWidth="1050px";
+  const head=document.createElement("tr");["Subject","Maximum Marks","Obtained Marks"].forEach(x=>{const th=document.createElement("th");th.textContent=x;head.append(th);});const thead=document.createElement("thead");thead.append(head);const body=document.createElement("tbody");
+  subjectList.forEach(subject=>{const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=subject;const maxTd=document.createElement("td");maxTd.textContent="100";const markTd=document.createElement("td");const input=document.createElement("input");input.type="number";input.min="0";input.max="100";input.step="0.5";input.inputMode="decimal";input.placeholder="0–100";input.value=marksRecord.exams[currentExam][subject];input.style.width="100px";input.style.margin="0";input.oninput=()=>{marksRecord.exams[currentExam][subject]=input.value;updateTotals();};markTd.append(input);tr.append(name,maxTd,markTd);body.append(tr);});
+  t.append(thead,body);tableWrap.append(t);updateTotals();
+ }
+ function updateTotals(){
+  totals.replaceChildren();const box=document.createElement("div");box.className="status";const raw=marksRecord.exams?.[currentExam]||{};const values=subjectList.map(s=>raw[s]);const entered=values.filter(v=>v!==""&&v!==null&&v!==undefined);const valid=entered.every(v=>Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100);const total=valid?entered.reduce((a,v)=>a+Number(v),0):0;const maxTotal=subjectList.length*100;const pct=valid&&entered.length===subjectList.length?(total/maxTotal*100):null;box.textContent="Total: "+(entered.length===subjectList.length&&valid?total:"—")+" / "+maxTotal+"    Percentage: "+(pct===null?"—":pct.toFixed(2)+"%")+"\nFill all "+subjectList.length+" subjects to calculate the final percentage.";totals.append(box);
+ }
+ async function selectStudent(s){
+  selectedStudent=s;subjectList=subjectsForClass(classSelect.value);marksRecord={studentId:s.id,studentName:s.studentName||s.name||"Student",admissionNo:s.admissionNo||"",className:classSelect.value,exams:{}};
+  try{const snap=await getDoc(doc(db,"examMarks",s.id));if(snap.exists()){const old=snap.data();marksRecord={...marksRecord,...old,exams:old.exams||{}};}}
+  catch(e){status("Could not load saved marks: "+e.message);return;}
+  studentTitle.textContent=marksRecord.studentName+(marksRecord.admissionNo?" · "+marksRecord.admissionNo:"")+" · "+marksRecord.className;
+  editor.classList.remove("hidden");currentExam=examNames[0];examNames.forEach(ensureExam);renderExamTabs();renderMarksTable();status("Student selected. Enter marks for each examination.");
  }
  save.onclick=async()=>{
-  if(!rows.length)return status("Load students first.");
-  const cap=Number(max.value);if(rows.some(r=>r.marks===""||!Number.isFinite(Number(r.marks))||Number(r.marks)<0||Number(r.marks)>cap))return status("Enter valid marks from 0 to "+cap+" for every student.");
-  try{
-   const key=[exam.value.trim(),cls.value,subject.value.trim()].map(encodeURIComponent).join("_");
-   await setDoc(doc(db,"examMarks",key),{className:cls.value,examName:exam.value.trim(),subject:subject.value.trim(),maxMarks:cap,records:rows.map(r=>({...r,marks:Number(r.marks)})),updatedAt:serverTimestamp(),updatedBy:teacher.uid});
-   status("Marks saved for "+rows.length+" students.");
-  }catch(e){status("Could not save marks: "+e.message);}
+  if(!selectedStudent)return status("Search and select a student first.");
+  for(const examName of examNames){const examData=marksRecord.exams[examName]||{};for(const sub of subjectList){const v=examData[sub];if(v===""||v===undefined||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)return status("Enter marks from 0 to 100 for "+sub+" in "+examName+".");}}
+  for(const examName of examNames){const vals=subjectList.map(s=>Number(marksRecord.exams[examName][s]));const total=vals.reduce((a,b)=>a+b,0);marksRecord.exams[examName].total=total;marksRecord.exams[examName].maxTotal=subjectList.length*100;marksRecord.exams[examName].percentage=total/(subjectList.length*100)*100;}
+  try{await setDoc(doc(db,"examMarks",selectedStudent.id),{...marksRecord,updatedAt:serverTimestamp(),updatedBy:teacher.uid});status("Result saved successfully for "+marksRecord.studentName+".");}
+  catch(e){status("Could not save result: "+e.message);}
  };
-}
-async function loadResults(){
- sectionHeading("Results","Subject-wise marks saved for each student.");
- try{
-  const snaps=teacher.isAdmin?await getDocs(query(collection(db,"examMarks"),orderBy("updatedAt","desc"))):await getDocs(query(collection(db,"examMarks"),where("className","in",teacher.assignedClasses.slice(0,10))));
-  if(snaps.empty)return addStatus("No exam marks have been saved yet.");
-  snaps.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";const h=document.createElement("b");h.textContent=(x.examName||"Exam")+" · "+(x.className||"")+" · "+(x.subject||"");const p=document.createElement("p");p.textContent="Maximum Marks: "+x.maxMarks+"\n"+(x.records||[]).map(r=>r.studentName+": "+r.marks+"/"+x.maxMarks).join("\n");el.append(h,p);$("pageContent").append(el);});
- }catch(e){addStatus("Could not load results: "+e.message);}
+ print.onclick=()=>{if(!selectedStudent)return;const rows=examNames.map(ex=>"<tr><th>"+ex+"</th>"+subjectList.map(s=>"<td>"+(marksRecord.exams?.[ex]?.[s]??"—")+"</td>").join("")+"<td>"+(marksRecord.exams?.[ex]?.total??"—")+"/"+(subjectList.length*100)+"</td><td>"+(marksRecord.exams?.[ex]?.percentage?.toFixed?.(2)??"—")+"%</td></tr>").join("");const html="<html><head><title>Student Report</title><style>body{font-family:Arial;padding:20px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #555;padding:6px;text-align:center}h2{text-align:center}</style></head><body><h2>St. Paul Convent School</h2><h3>Student: "+marksRecord.studentName+" | Class: "+marksRecord.className+"</h3><table><tr><th>Examination</th>"+subjectList.map(s=>"<th>"+s+"</th>").join("")+"<th>Total</th><th>%</th></tr>"+rows+"</table></body></html>";const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();w.print();}};
+ studentList.textContent="Select a class and type the student's name to search.";
 }
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));}
 </script>
