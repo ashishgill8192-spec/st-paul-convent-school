@@ -12,7 +12,7 @@ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").cl
 $("logout").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async user=>{if(!user){$("app").classList.add("hidden");$("login").classList.remove("hidden");return;}if(user.uid!==ADMIN_UID){await signOut(auth);status("Unauthorized account.");return;}$("login").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=user.email||"Admin";await load();});
 function values(){const x={};for(const f of fields)x[f]=$(f).value.trim();if(!/^[0-9]{10}$/.test(x.guardianMobile))throw Error("Parent mobile must be exactly 10 digits.");if(x.aadharNumber&&!/^[0-9]{12}$/.test(x.aadharNumber))throw Error("Aadhaar number must be exactly 12 digits.");return x;}
-let recordView="active";
+let recordView=new URLSearchParams(location.search).get("view")==="dropped"?"dropped":"active";
 function showForm(){ $("directoryCard").classList.add("hidden");$("studentFormCard").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"}); }
 function showDirectory(){ $("studentFormCard").classList.add("hidden");$("directoryCard").classList.remove("hidden");reset();render(); }
 $("showAddBtn").onclick=()=>{reset();showForm();};
@@ -22,7 +22,7 @@ $("clearBtn").onclick=reset;
 $("activeTab").onclick=()=>{recordView="active";$("directoryTitle").textContent="Student Directory";$("activeTab").className="";$("dropTab").className="secondary";render();};
 $("dropTab").onclick=()=>{recordView="dropped";$("directoryTitle").textContent="Student Drop Box";$("dropTab").className="";$("activeTab").className="secondary";render();};
 $("studentForm").onsubmit=async e=>{e.preventDefault();if(auth.currentUser?.uid!==ADMIN_UID)return status("Not authorized.");try{const x=values();if(!x.studentName||!x.admissionNo||!x.className)throw Error("Student name, admission number and class are required.");const id=$("recordId").value;if(id){await updateDoc(doc(db,"students",id),{...x,updatedAt:serverTimestamp()});status("Student record updated.");}else{await addDoc(collection(db,"students"),{...x,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});status("Student added successfully.");}reset();showDirectory();await load();}catch(err){status("Save failed: "+err.message);}};
-async function load(){try{const snap=await getDocs(collection(db,"students"));records=snap.docs.map(d=>({id:d.id,...d.data()}));render();status("Student records loaded.");}catch(e){status("Could not load records: "+e.message);$("studentRows").innerHTML="<tr><td colspan='5'>Access denied or Firestore rules need publishing.</td></tr>";}}
+async function load(){try{const snap=await getDocs(collection(db,"students"));records=snap.docs.map(d=>({id:d.id,...d.data()}));$("directoryTitle").textContent=recordView==="dropped"?"Student Drop Box":"Student Directory";$("activeTab").className=recordView==="active"?"":"secondary";$("dropTab").className=recordView==="dropped"?"":"secondary";render();status("Student records loaded.");}catch(e){status("Could not load records: "+e.message);$("studentRows").innerHTML="<tr><td colspan='5'>Access denied or Firestore rules need publishing.</td></tr>";}}
 function render(){
  const q=$("search").value.toLowerCase();
  const list=records.filter(x=>(x.isDropped===true)===(recordView==="dropped")&&[x.studentName,x.admissionNo,x.className,x.guardianMobile,x.aadharNumber,x.address,x.fatherName,x.motherName].join(" ").toLowerCase().includes(q));
