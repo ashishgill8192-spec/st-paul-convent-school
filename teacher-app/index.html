@@ -130,7 +130,7 @@ async function loadExams(){
  }
  async function selectStudent(s){
   selectedStudent=s;subjectList=subjectsForClass(classSelect.value);marksRecord={studentId:s.id,studentName:s.studentName||s.name||"Student",admissionNo:s.admissionNo||"",className:classSelect.value,exams:{}};
-  try{const snap=await getDoc(doc(db,"examMarks",s.id));if(snap.exists()){const old=snap.data();marksRecord={...marksRecord,...old,exams:old.exams||{}};}}
+  try{const saved=await getDocs(query(collection(db,"examMarks"),where("studentId","==",s.id),where("className","==",classSelect.value)));if(!saved.empty){const old=saved.docs[0].data();marksRecord={...marksRecord,...old,exams:old.exams||{}};}}
   catch(e){status("Could not load saved marks: "+e.message);return;}
   studentTitle.textContent=marksRecord.studentName+(marksRecord.admissionNo?" · "+marksRecord.admissionNo:"")+" · "+marksRecord.className;
   editor.classList.remove("hidden");currentExam=examNames[0];examNames.forEach(ensureExam);renderExamTabs();renderMarksTable();status("Student selected. Enter marks for each examination.");
@@ -139,7 +139,7 @@ async function loadExams(){
   if(!selectedStudent)return status("Search and select a student first.");
   for(const examName of examNames){const examData=marksRecord.exams[examName]||{};for(const sub of subjectList){const v=examData[sub];if(v===""||v===undefined||!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100)return status("Enter marks from 0 to 100 for "+sub+" in "+examName+".");}}
   for(const examName of examNames){const vals=subjectList.map(s=>Number(marksRecord.exams[examName][s]));const total=vals.reduce((a,b)=>a+b,0);marksRecord.exams[examName].total=total;marksRecord.exams[examName].maxTotal=subjectList.length*100;marksRecord.exams[examName].percentage=total/(subjectList.length*100)*100;}
-  try{await setDoc(doc(db,"examMarks",selectedStudent.id),{...marksRecord,updatedAt:serverTimestamp(),updatedBy:teacher.uid});status("Result saved successfully for "+marksRecord.studentName+".");}
+  try{await setDoc(doc(db,"examMarks",selectedStudent.id),{...marksRecord,studentId:selectedStudent.id,className:classSelect.value,updatedAt:serverTimestamp(),updatedBy:teacher.uid});status("Result saved successfully for "+marksRecord.studentName+".");}
   catch(e){status("Could not save result: "+e.message);}
  };
  print.onclick=()=>{if(!selectedStudent)return;const rows=examNames.map(ex=>"<tr><th>"+ex+"</th>"+subjectList.map(s=>"<td>"+(marksRecord.exams?.[ex]?.[s]??"—")+"</td>").join("")+"<td>"+(marksRecord.exams?.[ex]?.total??"—")+"/"+(subjectList.length*100)+"</td><td>"+(marksRecord.exams?.[ex]?.percentage?.toFixed?.(2)??"—")+"%</td></tr>").join("");const html="<html><head><title>Student Report</title><style>body{font-family:Arial;padding:20px}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #555;padding:6px;text-align:center}h2{text-align:center}</style></head><body><h2>St. Paul Convent School</h2><h3>Student: "+marksRecord.studentName+" | Class: "+marksRecord.className+"</h3><table><tr><th>Examination</th>"+subjectList.map(s=>"<th>"+s+"</th>").join("")+"<th>Total</th><th>%</th></tr>"+rows+"</table></body></html>";const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();w.print();}};
