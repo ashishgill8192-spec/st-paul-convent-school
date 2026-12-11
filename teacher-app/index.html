@@ -47,12 +47,14 @@ footer{text-align:center;color:#eaf0f7;font-size:12px;padding:22px 16px;backgrou
 <button id="loginBtn" class="primary">Login</button>
 </section>
 <section id="dashboard" class="hidden">
+<div id="dashboardHome">
 <div class="welcome-panel"><p class="eyebrow">WELCOME TO YOUR SCHOOL PORTAL</p><h1 id="welcome">Teacher Dashboard</h1><p id="teacherMeta">Loading your account…</p></div><div class="quick-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>What would you like to open?</h2></div><span class="home-mark">✦</span></div><div class="grid">
 <button class="tile" data-page="attendance"><span class="tileIcon">📅</span><b>Attendance</b><small>Mark attendance for your classes</small><span class="tileLink">Open Attendance →</span></button>
 <button class="tile" data-page="notes"><span class="tileIcon">📘</span><b>Notes</b><small>School notices and updates</small><span class="tileLink">View Notes →</span></button>
 <button class="tile" data-page="exams"><span class="tileIcon">📝</span><b>Exams</b><small>Exam schedules and details</small><span class="tileLink">View Exams →</span></button>
 <button class="tile" data-page="results"><span class="tileIcon">📊</span><b>Results</b><small>Published student results</small><span class="tileLink">View Results →</span></button>
 </div><div class="home-bottom"><span>✦</span><div><strong>Quality Education for Bright Futures</strong><p>Holistic development · Safe campus · Caring environment</p></div></div>
+</div>
 <section id="pageContent" class="panel hidden"></section>
 </section>
 <nav id="drawer" class="drawer hidden" aria-label="Teacher navigation">
@@ -75,11 +77,31 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 const drawer=$("drawer"),menuBtn=$("menuBtn");
 menuBtn.onclick=()=>{drawer.classList.toggle("hidden");menuBtn.setAttribute("aria-expanded",String(!drawer.classList.contains("hidden")));};
 function closeMenu(){drawer.classList.add("hidden");menuBtn.setAttribute("aria-expanded","false");}
-function showSection(name){closeMenu();$("pageContent").classList.remove("hidden");$("pageContent").replaceChildren();({attendance:loadAttendance,notes:loadNotes,exams:loadExams,results:loadStudentResults}[name]||(()=>{}))();}
+function returnToDashboard(){
+ closeMenu();
+ $("pageContent").classList.add("hidden");
+ $("pageContent").replaceChildren();
+ $("dashboardHome").classList.remove("hidden");
+}
+function showSection(name){
+ closeMenu();
+ $("dashboardHome").classList.add("hidden");
+ $("pageContent").classList.remove("hidden");
+ $("pageContent").replaceChildren();
+ const back=document.createElement("button");
+ back.className="secondary";
+ back.textContent="← Back to Dashboard";
+ back.style.marginBottom="16px";
+ back.onclick=()=>{if(history.state&&history.state.teacherSection){history.back();}else{returnToDashboard();}};
+ $("pageContent").append(back);
+ if(!history.state||!history.state.teacherSection){history.pushState({teacherSection:name},"","#"+name);}
+ ({attendance:loadAttendance,notes:loadNotes,exams:loadExams,results:loadStudentResults}[name]||(()=>{}))();
+}
+window.addEventListener("popstate",()=>{if(!$("pageContent").classList.contains("hidden"))returnToDashboard();});
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showSection(b.dataset.page)));
 $("loginBtn").onclick=async()=>{const email=$("schoolEmail").value.trim(),password=$("password").value;if(!email||!password)return status("Enter your school email and password.");$("loginBtn").disabled=true;status("Signing in…");try{await signInWithEmailAndPassword(auth,email,password);}catch(e){status("Login failed: "+(e.code==="auth/invalid-credential"?"Email or password is incorrect.":e.message));}finally{$("loginBtn").disabled=false;}};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
-$("logoutBtn").onclick=async()=>{await signOut(auth);closeMenu();$("pageContent").classList.add("hidden");status("You have been logged out.");};
+$("logoutBtn").onclick=async()=>{await signOut(auth);closeMenu();$("pageContent").classList.add("hidden");$("dashboardHome").classList.remove("hidden");status("You have been logged out.");};
 onAuthStateChanged(auth,async user=>{if(!user){teacher=null;$("dashboard").classList.add("hidden");$("login").classList.remove("hidden");return;}try{if(user.uid===ADMIN_UID){const ss=await getDocs(collection(db,"students"));const classes=[...new Set(ss.docs.map(d=>d.data().className).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));teacher={uid:user.uid,teacherName:"Admin",assignedClasses:classes,isAdmin:true};}else{const snap=await getDoc(doc(db,"teachers",user.uid));if(!snap.exists()||snap.data().active!==true){await signOut(auth);status("This account is not enabled for Teacher Access. Please contact the school administrator.");return;}teacher={uid:user.uid,...snap.data(),isAdmin:false};teacher.assignedClasses=Array.isArray(teacher.assignedClasses)?teacher.assignedClasses:[];}$("login").classList.add("hidden");$("dashboard").classList.remove("hidden");$("welcome").textContent=(teacher.isAdmin?"Admin Dashboard":"Welcome, "+(teacher.teacherName||user.email||"Teacher"));$("teacherMeta").textContent=teacher.isAdmin?"Administrator access · All classes":("Assigned classes: "+(teacher.assignedClasses.join(", ")||"No classes assigned"));status("Signed in successfully.");}catch(e){status("Could not verify access: "+e.message);await signOut(auth);}});
 function sectionHeading(title,desc){const h=document.createElement("h2");h.textContent=title;const p=document.createElement("p");p.className="muted";p.textContent=desc;$("pageContent").append(h,p);}
 function addStatus(text){const d=document.createElement("div");d.className="status";d.textContent=text;$("pageContent").append(d);}
