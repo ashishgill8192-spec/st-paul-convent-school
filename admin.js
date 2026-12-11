@@ -120,32 +120,61 @@ async function loadList(name,target){
   }catch(e){root.textContent="Could not load items: "+e.message;}
 }
 
+let editingTeacherUid=null;
+function showTeacherList(){ $("teacherFormCard").classList.add("hidden"); $("teacherAdmin").classList.remove("hidden"); $("addTeacherBtn").classList.remove("hidden"); editingTeacherUid=null; }
+function showTeacherForm(data=null,uid=""){
+  editingTeacherUid=uid||null;
+  $("teacherFormTitle").textContent=data?"Edit Teacher":"Add Teacher";
+  $("teacherUid").value=uid;
+  $("teacherUid").disabled=!!data;
+  $("teacherName").value=data?.teacherName||"";
+  $("teacherJoiningDate").value=data?.joiningDate||"";
+  $("teacherAadhaar").value="";
+  $("teacherAadhaar").placeholder=data?.aadhaarLast4?"Saved Aadhaar ending "+data.aadhaarLast4+" (leave blank to keep)":"12-digit Aadhaar number";
+  $("teacherQualification").value=data?.qualification||"";
+  $("teacherClasses").value=(data?.assignedClasses||[]).join(", ");
+  $("teacherActive").checked=data?data.active===true:true;
+  $("teacherAdmin").classList.add("hidden");$("addTeacherBtn").classList.add("hidden");$("teacherFormCard").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+$("addTeacherBtn").onclick=()=>showTeacherForm();
+$("cancelTeacherBtn").onclick=showTeacherList;
+$("cancelTeacherBtn2").onclick=showTeacherList;
 if($("saveTeacher")){
   $("saveTeacher").addEventListener("click",async()=>{
     if(auth.currentUser?.uid!==ADMIN_UID)return status("Not authorized.");
     const uid=$("teacherUid").value.trim(),teacherName=$("teacherName").value.trim();
+    const joiningDate=$("teacherJoiningDate").value,qualification=$("teacherQualification").value.trim();
+    const aadhaar=$("teacherAadhaar").value.trim();
     const assignedClasses=$("teacherClasses").value.split(",").map(x=>x.trim()).filter(Boolean);
-    if(!uid||!teacherName||!assignedClasses.length)return status("Enter teacher UID, name and at least one assigned class.");
+    if(!uid||!teacherName||!joiningDate||!qualification||!assignedClasses.length)return status("UID, teacher name, joining date, qualification and assigned classes are required.");
+    if(aadhaar&&(!/^\d{12}$/.test(aadhaar)))return status("Aadhaar number must contain exactly 12 digits.");
     try{
-      await setDoc(doc(db,"teachers",uid),{teacherName,assignedClasses,active:$("teacherActive").checked,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});
-      $("teacherUid").value="";$("teacherName").value="";$("teacherClasses").value="";
-      status("Teacher access profile saved. The teacher can now sign in if their Firebase Authentication account exists.");
+      $("saveTeacher").disabled=true;status("Saving teacher profile…");
+      await setDoc(doc(db,"teachers",uid),{teacherName,joiningDate,qualification,assignedClasses,active:$("teacherActive").checked,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});
+      if(aadhaar)await setDoc(doc(db,"teacherPrivate",uid),{aadhaarNumber:aadhaar,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});
+      $("teacherUid").disabled=false;showTeacherList();
+      status("Teacher profile saved. Aadhaar is kept in the admin-only private record.");
       await loadTeachers();
-    }catch(e){status("Could not save teacher access: "+e.message);}
+    }catch(e){status("Could not save teacher profile: "+e.message);}
+    finally{$("saveTeacher").disabled=false;}
   });
 }
 async function loadTeachers(){
   const root=$("teacherAdmin");if(!root)return;root.replaceChildren();
   try{
-    const snap=await getDocs(collection(db,"teachers"));
-    if(snap.empty){root.textContent="No teacher profiles added yet.";return;}
+    const [snap,privateSnap]=await Promise.all([getDocs(collection(db,"teachers")),getDocs(collection(db,"teacherPrivate"))]);
+    const privateByUid=new Map();privateSnap.forEach(d=>privateByUid.set(d.id,d.data()));
+    if(snap.empty){root.textContent="No teachers added yet. Tap + Add Teacher to create the first profile.";return;}
     snap.forEach(d=>{
-      const x=d.data(),el=document.createElement("div");el.className="item";
-      const title=document.createElement("b");title.textContent=x.teacherName||"Teacher";
-      const details=document.createElement("p");details.textContent="UID: "+d.id+"\nClasses: "+(x.assignedClasses||[]).join(", ")+"\nAccess: "+(x.active?"Active":"Disabled");
+      const x=d.data(),privateData=privateByUid.get(d.id)||{},el=document.createElement("article");el.className="teacher-card";
+      const title=document.createElement("h3");title.textContent=x.teacherName||"Teacher";
+      const details=document.createElement("p");
+      details.textContent="Joining date: "+(x.joiningDate||"Not added")+"\nQualification: "+(x.qualification||"Not added")+"\nAssigned classes: "+(x.assignedClasses||[]).join(", ")+"\nAadhaar: "+(privateData.aadhaarNumber?"XXXX-XXXX-"+privateData.aadhaarNumber.slice(-4):"Not provided")+"\nUID: "+d.id+"\nAccess: "+(x.active?"Active":"Disabled");
+      const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.onclick=()=>showTeacherForm({...x,aadhaarLast4:privateData.aadhaarNumber?.slice(-4)},d.id);
       const toggle=document.createElement("button");toggle.textContent=x.active?"Disable access":"Enable access";toggle.className=x.active?"danger":"";
       toggle.onclick=async()=>{try{await setDoc(doc(db,"teachers",d.id),{active:!x.active,updatedAt:serverTimestamp()},{merge:true});await loadTeachers();status("Teacher access updated.");}catch(e){status("Could not update access: "+e.message);}};
-      el.append(title,details,toggle);root.append(el);
+      el.append(title,details,edit,toggle);root.append(el);
     });
   }catch(e){root.textContent="Could not load teacher profiles: "+e.message;}
 }
