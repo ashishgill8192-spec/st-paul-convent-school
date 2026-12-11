@@ -64,7 +64,7 @@ onAuthStateChanged(auth,async user=>{
   }
   $("login").classList.add("hidden");$("dashboard").classList.remove("hidden");
   $("who").textContent=user.email||"Admin";applyModuleView();status("Logged in. Loading records…");
-  try{await refresh();status("Admin panel loaded successfully.");}
+  try{await refresh();if(new URLSearchParams(location.search).get("view")==="teachers")await loadTeachers();status("Admin panel loaded successfully.");}
   catch(e){status("Login ho gaya, lekin records load nahi hue: "+e.message);}
 },e=>status("Authentication error: "+e.message));
 
