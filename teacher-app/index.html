@@ -115,101 +115,40 @@ async function loadAttendance(){sectionHeading("Attendance","Select an assigned 
 async function loadNotes(){sectionHeading("Notes","Published school notices and notes from the Admin Panel.");try{const snap=await getDocs(query(collection(db,"notices"),orderBy("createdAt","desc")));if(snap.empty)return addStatus("No notes have been published yet.");snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";const h=document.createElement("b");h.textContent=x.titleEn||x.title||"School Notice";const p=document.createElement("p");p.textContent=x.bodyEn||x.body||"";const date=document.createElement("small");date.className="muted";date.textContent=x.date||"";el.append(h,p,date);$("pageContent").append(el);});}catch(e){addStatus("Could not load notes: "+e.message);}}
 async function loadGeneric(collectionName,title,desc){sectionHeading(title,desc);try{const snap=await getDocs(query(collection(db,collectionName),orderBy("createdAt","desc")));if(snap.empty)return addStatus("No "+title.toLowerCase()+" have been published yet.");snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="item";const h=document.createElement("b");h.textContent=x.title||x.examName||x.studentName||title;const p=document.createElement("p");p.textContent=x.description||x.details||x.body||x.date||"";el.append(h,p);$("pageContent").append(el);});}catch(e){addStatus("Could not load "+title.toLowerCase()+": "+e.message);}}
 async function loadStudentResults(){
- sectionHeading("Student Result Entry","Search a student and enter marks in the subject-wise examination table.");
- if(!teacher.assignedClasses.length)return addStatus("No classes are assigned to your account.");
- const classSelect=document.createElement("select");classSelect.add(new Option("Select class",""));teacher.assignedClasses.forEach(x=>classSelect.add(new Option(x,x)));
+ sectionHeading("Student Result Entry","UT 1 and UT 2: 10 marks each. Half Yearly and Final written papers: 40 marks each. Annual maximum: 100 per subject.");
+ if(!teacher.assignedClasses.length)return addStatus("No classes are assigned.");
+ const cls=document.createElement("select");cls.add(new Option("Select class",""));teacher.assignedClasses.forEach(x=>cls.add(new Option(x,x)));
  const search=document.createElement("input");search.type="search";search.placeholder="Search student name...";
- const studentList=document.createElement("div");studentList.className="item";
- const examNames=["UT 1","UT 2","Half Yearly","Final Examination"];
- const baseSubjects=["Hindi","English","Maths","SST","Computer","Science","GK","Hindi Grammar","English Grammar","Drawing"];
- let selectedStudent=null,marksRecord={},subjectList=[];
+ const list=document.createElement("div");list.className="item";
+ const exams=["UT 1","UT 2","Half Yearly","Final Examination"],limits={"UT 1":10,"UT 2":10,"Half Yearly":40,"Final Examination":40};
+ const base=["Hindi","English","Maths","SST","Computer","Science","GK","Hindi Grammar","English Grammar","Drawing"];
+ let student=null,record={},subjects=[];
  const editor=document.createElement("div");editor.className="hidden";
- const studentTitle=document.createElement("h2");
- const tableWrap=document.createElement("div");tableWrap.className="tablewrap";
+ const heading=document.createElement("h2"),matrix=document.createElement("div");matrix.className="tablewrap";
  const save=document.createElement("button");save.className="primary";save.textContent="Save Student Result";
- const print=document.createElement("button");print.className="secondary";print.textContent="Print Result";
- $("pageContent").append(classSelect,search,studentList,editor);
- editor.append(studentTitle,tableWrap,save,print);
- const classBand=c=>{const m=String(c).match(/(?:class\s*)?(\d+)/i);return m?Number(m[1]):null;};
- function subjectsForClass(c){const n=classBand(c);if(n!==null&&n>=1&&n<=5)return [...baseSubjects,"Moral"];if(n!==null&&n>=6&&n<=8)return [...baseSubjects,"Practical"];return [...baseSubjects];}
- function renderStudents(){
-  studentList.replaceChildren();
-  if(!classSelect.value){studentList.textContent="Select a class to search students.";return;}
-  const q=search.value.trim().toLowerCase();
-  const matches=students.filter(s=>(s.studentName||s.name||"").toLowerCase().includes(q));
-  if(!matches.length){studentList.textContent=q?"No matching student found.":"Type a student's name to search.";return;}
-  matches.slice(0,30).forEach(s=>{const btn=document.createElement("button");btn.type="button";btn.className="secondary";btn.style.display="block";btn.style.width="100%";btn.style.textAlign="left";btn.style.margin="5px 0";btn.textContent=(s.studentName||s.name||"Student")+(s.admissionNo?" · "+s.admissionNo:"");btn.addEventListener("click",()=>selectStudent(s));studentList.append(btn);});
- }
- async function loadClassStudents(){
-  students=[];selectedStudent=null;editor.classList.add("hidden");studentList.textContent="Loading students…";
-  if(!classSelect.value)return;
-  try{const snap=await getDocs(query(collection(db,"students"),where("className","==",classSelect.value)));students=snap.docs.map(d=>({id:d.id,...d.data()}));renderStudents();}
-  catch(e){studentList.textContent="Could not load students: "+e.message;}
- }
- classSelect.onchange=()=>{search.value="";loadClassStudents();};search.oninput=renderStudents;
- function ensureExam(exam){if(!marksRecord.exams)marksRecord.exams={};if(!marksRecord.exams[exam])marksRecord.exams[exam]={};subjectList.forEach(s=>{if(marksRecord.exams[exam][s]===undefined)marksRecord.exams[exam][s]="";});}
- function updateRowTotals(exam,cell){
-  const vals=subjectList.map(s=>marksRecord.exams[exam][s]);
-  const complete=vals.every(v=>v!==""&&v!==null&&v!==undefined);
-  const valid=vals.filter(v=>v!==""&&v!==null&&v!==undefined).every(v=>Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100);
-  const total=complete&&valid?vals.reduce((sum,v)=>sum+Number(v),0):null;
-  const pct=total===null?null:total/(subjectList.length*100)*100;
-  cell.textContent=(total===null?"—":total+" / "+(subjectList.length*100))+" · "+(pct===null?"—":pct.toFixed(2)+"%");
-  marksRecord.exams[exam].total=total;marksRecord.exams[exam].maxTotal=subjectList.length*100;marksRecord.exams[exam].percentage=pct;
- }
- function renderMatrix(){
-  tableWrap.replaceChildren();const table=document.createElement("table");table.style.minWidth="1250px";
-  const head=document.createElement("tr");["Examination",...subjectList,"Total / %"].forEach(label=>{const th=document.createElement("th");th.textContent=label;head.append(th);});
-  const thead=document.createElement("thead");thead.append(head);const body=document.createElement("tbody");
-  examNames.forEach(exam=>{
-   ensureExam(exam);const tr=document.createElement("tr");const name=document.createElement("th");name.textContent=exam;tr.append(name);
-   subjectList.forEach(subject=>{const td=document.createElement("td");const input=document.createElement("input");input.type="number";input.min="0";input.max="100";input.step="0.5";input.inputMode="decimal";input.placeholder="0–100";input.value=marksRecord.exams[exam][subject];input.style.width="76px";input.style.margin="0";input.oninput=()=>{marksRecord.exams[exam][subject]=input.value;updateRowTotals(exam,totalCell);updateYearlySummary();};td.append(input);tr.append(td);});
-   const totalCell=document.createElement("td");totalCell.style.minWidth="125px";totalCell.textContent="—";tr.append(totalCell);updateRowTotals(exam,totalCell);body.append(tr);
-  });
-  table.append(thead,body);tableWrap.append(table);
-  const hint=document.createElement("p");hint.className="muted";hint.textContent="Each subject is out of 100 marks. Fill all subjects in an examination to calculate its total and percentage. You can save marks gradually.";tableWrap.append(hint);
-  const yearly=document.createElement("div");yearly.className="status";yearly.style.marginTop="16px";yearly.style.fontWeight="700";yearly.id="yearlyMarksSummary";tableWrap.append(yearly);updateYearlySummary();
- }
- function updateYearlySummary(){
-  const allValues=examNames.flatMap(ex=>subjectList.map(sub=>marksRecord.exams?.[ex]?.[sub]));
-  const entered=allValues.filter(v=>v!==""&&v!==undefined&&v!==null&&Number.isFinite(Number(v)));
-  const total=entered.reduce((sum,v)=>sum+Number(v),0);
-  const maxTotal=examNames.length*subjectList.length*100;
-  const complete=entered.length===allValues.length;
-  const pct=complete?(total/maxTotal*100).toFixed(2)+"%":"Complete all four exams to calculate yearly percentage";
-  const summary=tableWrap.querySelector("#yearlyMarksSummary");
-  if(summary)summary.textContent="YEARLY TOTAL: "+total+" / "+maxTotal+" marks · "+pct;
- }
- }
- async function selectStudent(s){
-  selectedStudent=s;
-  subjectList=subjectsForClass(classSelect.value);
-  marksRecord={studentId:s.id,studentName:s.studentName||s.name||"Student",admissionNo:s.admissionNo||"",className:classSelect.value,exams:{}};
-  studentTitle.textContent=marksRecord.studentName+(marksRecord.admissionNo?" · "+marksRecord.admissionNo:"")+" · "+marksRecord.className;
-  editor.classList.remove("hidden");
-  renderMatrix();
-  status("Student selected. Loading previously saved marks…");
-  try{
-   const saved=await getDoc(doc(db,"examMarks",s.id));
-   if(saved.exists()){
-    const old=saved.data();
-    marksRecord={...marksRecord,...old,exams:old.exams||{}};
-    renderMatrix();
-   }
-   status("Marks table is ready. Enter marks and press Save Student Result.");
-  }catch(e){
-   status("Marks table is open, but saved marks could not be loaded: "+e.message);
-  }
- }
- save.onclick=async()=>{
-  if(!selectedStudent)return status("Search and select a student first.");
-  for(const exam of examNames)for(const sub of subjectList){const v=marksRecord.exams?.[exam]?.[sub];if(v!==""&&v!==undefined&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>100))return status("Marks must be between 0 and 100 for "+sub+" in "+exam+".");}
-  for(const exam of examNames){const vals=subjectList.map(s=>marksRecord.exams[exam][s]);const complete=vals.every(v=>v!==""&&v!==undefined);const total=complete?vals.reduce((sum,v)=>sum+Number(v),0):null;marksRecord.exams[exam].total=total;marksRecord.exams[exam].maxTotal=subjectList.length*100;marksRecord.exams[exam].percentage=complete?total/(subjectList.length*100)*100:null;}
-  try{await setDoc(doc(db,"examMarks",selectedStudent.id),{...marksRecord,studentId:selectedStudent.id,className:classSelect.value,updatedAt:serverTimestamp(),updatedBy:teacher.uid});status("Result saved for "+marksRecord.studentName+".");}
-  catch(e){status("Could not save result: "+e.message);}
- };
- print.onclick=()=>{if(!selectedStudent)return;const rows=examNames.map(ex=>"<tr><th>"+ex+"</th>"+subjectList.map(s=>"<td>"+(marksRecord.exams?.[ex]?.[s]??"—")+"</td>").join("")+"<td>"+(marksRecord.exams?.[ex]?.total??"—")+"/"+(subjectList.length*100)+" · "+(marksRecord.exams?.[ex]?.percentage?.toFixed?.(2)??"—")+"%</td></tr>").join("");const html="<html><head><title>Student Report</title><style>body{font-family:Arial;padding:20px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #555;padding:5px;text-align:center}h2{text-align:center}</style></head><body><h2>St. Paul Convent School</h2><h3>Student: "+marksRecord.studentName+" | Class: "+marksRecord.className+"</h3><table><tr><th>Examination</th>"+subjectList.map(s=>"<th>"+s+"</th>").join("")+"<th>Total / %</th></tr>"+rows+"</table></body></html>";const w=window.open("","_blank");if(w){w.document.write(html);w.document.close();w.print();}};
- studentList.textContent="Select a class and type the student's name to search.";
+ const print=document.createElement("button");print.className="secondary";print.textContent="Print Report Card";
+ $("pageContent").append(cls,search,list,editor);editor.append(heading,matrix,save,print);
+ const level=x=>{const m=String(x).match(/(?:class\s*)?(\d+)/i);return m?+m[1]:null;};
+ const subjectSet=x=>{const n=level(x);return n>=1&&n<=5?[...base,"Moral"]:n>=6&&n<=8?[...base,"Practical"]:base;};
+ function drawList(){list.replaceChildren();if(!cls.value){list.textContent="Select class first.";return;}const q=search.value.trim().toLowerCase(),found=students.filter(x=>(x.studentName||x.name||"").toLowerCase().includes(q));if(!found.length){list.textContent="No matching student.";return;}found.slice(0,30).forEach(s=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.style.cssText="display:block;width:100%;text-align:left;margin:5px 0";b.textContent=(s.studentName||s.name||"Student")+" · "+(s.admissionNo||"");b.onclick=()=>choose(s);list.append(b);});}
+ async function loadStudents(){students=[];student=null;editor.classList.add("hidden");list.textContent="Loading students…";try{const snap=await getDocs(query(collection(db,"students"),where("className","==",cls.value)));students=snap.docs.map(d=>({id:d.id,...d.data()}));drawList();}catch(e){list.textContent=e.message;}}
+ cls.onchange=()=>{search.value="";loadStudents();};search.oninput=drawList;
+ function ensure(){record.exams??={};exams.forEach(e=>{record.exams[e]??={};subjects.forEach(s=>{record.exams[e][s]??="";});});}
+ function number(e,s){const v=record.exams?.[e]?.[s];return v===""||v==null?null:Number(v);}
+ function total(v){return v.some(x=>x===null)?null:v.reduce((a,b)=>a+b,0);}
+ function calc(){const rows=subjects.map(s=>{const a=number("UT 1",s),b=number("UT 2",s),h=number("Half Yearly",s),f=number("Final Examination",s);return {s,a,b,h,f,ut:total([a,b]),sum:total([a,b,h,f]),hp:total([a,h])===null?null:(a+h)/50*100,fp:total([b,f])===null?null:(b+f)/50*100};});const hp=rows.every(x=>x.hp!==null)?rows.reduce((a,x)=>a+x.hp,0)/rows.length:null,fp=rows.every(x=>x.fp!==null)?rows.reduce((a,x)=>a+x.fp,0)/rows.length:null;return {rows,hp,fp,annual:hp!==null&&fp!==null?(hp+fp)/2:null,grand:rows.every(x=>x.sum!==null)?rows.reduce((a,x)=>a+x.sum,0):null,max:subjects.length*100};}
+ function drawMatrix(){ensure();matrix.replaceChildren();const t=document.createElement("table");t.style.minWidth="760px";const head=document.createElement("tr");["Subject","UT 1 /10","UT 2 /10","Half Yearly /40","Final /40","UT Total /20","Total /100"].forEach(x=>{const th=document.createElement("th");th.textContent=x;head.append(th);});const thead=document.createElement("thead");thead.append(head);const body=document.createElement("tbody");subjects.forEach(s=>{const tr=document.createElement("tr"),th=document.createElement("th");th.textContent=s;tr.append(th);exams.forEach(e=>{const td=document.createElement("td"),i=document.createElement("input");i.type="number";i.min="0";i.max=limits[e];i.step="0.5";i.placeholder="0–"+limits[e];i.value=record.exams[e][s];i.style.width="75px";i.style.margin="0";i.oninput=()=>{record.exams[e][s]=i.value;refresh();};td.append(i);tr.append(td);});const u=document.createElement("td"),z=document.createElement("td");u.dataset.ut=s;z.dataset.total=s;tr.append(u,z);body.append(tr);});t.append(thead,body);matrix.append(t);const summary=document.createElement("div");summary.id="annualSummary";summary.className="status";matrix.append(summary);refresh();}
+ function refresh(){const x=calc();x.rows.forEach(r=>{const u=matrix.querySelector('[data-ut="'+r.s+'"]'),t=matrix.querySelector('[data-total="'+r.s+'"]');if(u)u.textContent=r.ut??"—";if(t)t.textContent=r.sum??"—";});const box=matrix.querySelector("#annualSummary");if(box)box.textContent="HALF YEARLY: "+(x.hp===null?"—":x.hp.toFixed(2)+"%")+" | FINAL: "+(x.fp===null?"—":x.fp.toFixed(2)+"%")+" | ANNUAL TOTAL: "+(x.grand===null?"Incomplete":x.grand+" / "+x.max)+" | FINAL PERCENTAGE: "+(x.annual===null?"Incomplete":x.annual.toFixed(2)+"%");record.calculation={halfYearlyPercentage:x.hp,finalPercentage:x.fp,annualTotal:x.grand,annualMaximum:x.max,annualPercentage:x.annual};}
+ async function choose(s){student=s;subjects=subjectSet(cls.value);record={studentId:s.id,studentName:s.studentName||s.name||"Student",admissionNo:s.admissionNo||"",className:cls.value,exams:{}};heading.textContent=record.studentName+" · "+cls.value;editor.classList.remove("hidden");drawMatrix();status("Student selected. Loading saved marks…");try{const d=await getDoc(doc(db,"examMarks",s.id));if(d.exists()){record={...record,...d.data(),exams:d.data().exams||{}};drawMatrix();}status("Enter marks and save the result.");}catch(e){status("Could not load saved marks: "+e.message);}}
+ save.onclick=async()=>{if(!student)return;for(const e of exams)for(const s of subjects){const v=record.exams[e][s];if(v!==""&&(!Number.isFinite(Number(v))||Number(v)<0||Number(v)>limits[e]))return status(s+" in "+e+" must be 0–"+limits[e]);}refresh();try{await setDoc(doc(db,"examMarks",student.id),{...record,studentId:student.id,className:cls.value,updatedAt:serverTimestamp(),updatedBy:teacher.uid});status("Result saved. You can print the report card.");}catch(e){status("Save failed: "+e.message);}};
+ const esc=v=>String(v??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ print.onclick=async()=>{if(!student)return;const x=calc();if(x.grand===null||x.annual===null)return status("Fill all subject marks in all four exam columns before printing.");
+ let present=0,days=0;try{const a=await getDocs(query(collection(db,"attendance"),where("className","==",cls.value)));a.forEach(d=>(d.data().records||[]).forEach(r=>{if(r.studentId===student.id){days++;if(r.status==="Present"||r.status==="Late")present++;}}));}catch(e){}
+ const s=student,logo=document.querySelector(".schoolLogo")?.src||"",rows=x.rows.map(r=>"<tr><td>"+esc(r.s)+"</td><td>"+r.h+"</td><td>"+r.f+"</td><td>"+r.ut+"</td><td>"+r.sum+"</td><td>100</td></tr>").join("");
+ const date=new Date().toLocaleDateString("en-GB"),grade=x.annual>=90?"A+":x.annual>=80?"A":x.annual>=70?"B+":x.annual>=60?"B":x.annual>=50?"C":x.annual>=40?"D":"E";
+ const html='<!doctype html><html><head><meta charset="utf-8"><title>Achievement Record</title><style>@page{size:A4;margin:9mm}*{box-sizing:border-box}body{font:11px Arial;color:#222}.sheet{border:4px double #555;border-radius:16px;padding:12px;min-height:275mm}.head{display:flex;align-items:center;gap:12px;border-bottom:2px solid #777;padding-bottom:8px}.logo{width:72px;height:72px;object-fit:contain}.school{text-align:center;flex:1}.school h1{font: bold 26px Georgia;margin:0}.school h2{font: bold 20px Georgia;margin:4px}.session{text-align:center;background:#ddd;border:1px solid #777;padding:7px;margin:8px 0;font-weight:bold}.details{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;padding:8px 2px;font-size:12px;line-height:1.7}.marks,.totals{width:100%;border-collapse:collapse;margin-top:6px}.marks th,.marks td,.totals th,.totals td{border:1px solid #666;padding:6px 4px;text-align:center}.marks th{background:#ddd}.marks td:first-child,.marks th:first-child{text-align:left}.totals th{text-align:left;background:#eee}.result{text-align:center;border:1px solid #777;background:#eee;padding:8px;font-weight:bold;margin-top:12px;font-size:14px}.sign{display:flex;justify-content:space-between;margin-top:65px;font-weight:bold}</style></head><body><div class="sheet"><div class="head">'+(logo?'<img class="logo" src="'+esc(logo)+'">':"")+'<div class="school"><h1>St. Paul Convent School</h1><h2>Dhanaura Khabri</h2></div></div><div class="session">ACHIEVEMENT RECORD · SESSION 2026-27</div><div class="details"><div><b>NAME:</b> '+esc(s.studentName||s.name)+'<br><b>FATHER\'S NAME:</b> '+esc(s.fatherName)+'<br><b>MOTHER\'S NAME:</b> '+esc(s.motherName)+'</div><div><b>CLASS:</b> '+esc(s.className||cls.value)+'<br><b>D.O.B:</b> '+esc(s.dob)+'</div><div><b>ROLL NO:</b> '+esc(s.rollNo||s.admissionNo)+'<br><b>ADMISSION NO:</b> '+esc(s.admissionNo)+'</div></div><table class="marks"><tr><th>SUBJECT</th><th>Half yearly<br>/40</th><th>Final<br>/40</th><th>U.T<br>/20</th><th>Total</th><th>M.M</th></tr>'+rows+'<tr><th>TOTAL</th><th>'+x.rows.reduce((a,r)=>a+r.h,0)+'/'+(subjects.length*40)+'</th><th>'+x.rows.reduce((a,r)=>a+r.f,0)+'/'+(subjects.length*40)+'</th><th>'+x.rows.reduce((a,r)=>a+r.ut,0)+'/'+(subjects.length*20)+'</th><th>'+x.grand+'/'+x.max+'</th><th>'+x.max+'</th></tr></table><table class="totals"><tr><th>Half Yearly %</th><td>'+x.hp.toFixed(2)+'%</td><th>Final %</th><td>'+x.fp.toFixed(2)+'%</td></tr><tr><th>Annual Percentage</th><td><b>'+x.annual.toFixed(2)+'%</b></td><th>Grade</th><td>'+grade+'</td></tr><tr><th>Attendance</th><td colspan="3">'+present+'/'+days+'</td></tr></table><div class="result">RESULT: '+(x.annual>=33?"Promoted":"Needs Improvement")+'</div><p>Issue Date: '+date+'</p><div class="sign"><span>Principal</span><span>Class Teacher</span><span>Parents</span></div></div><script>window.onload=()=>setTimeout(()=>window.print(),400);<\/script></body></html>';
+ const w=window.open("","_blank");if(!w)return status("Allow pop-ups to print the report card.");w.document.open();w.document.write(html);w.document.close();status("Report card opened for printing.");};
+ list.textContent="Select a class and type the student's name to search.";
 }
 function loadExams(){return loadGeneric("exams","Exams","Exam schedules published by school management.");}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}));}
