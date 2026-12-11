@@ -172,7 +172,7 @@ async function loadStudentResults(){
  async function selectStudent(s){
   selectedStudent=s;subjectList=subjectsForClass(classSelect.value);
   marksRecord={studentId:s.id,studentName:s.studentName||s.name||"Student",admissionNo:s.admissionNo||"",className:classSelect.value,exams:{}};
-  try{const saved=await getDocs(query(collection(db,"examMarks"),where("studentId","==",s.id),where("className","==",classSelect.value)));if(!saved.empty){const old=saved.docs[0].data();marksRecord={...marksRecord,...old,exams:old.exams||{}};}}
+  try{const saved=await getDocs(query(collection(db,"examMarks"),where("className","==",classSelect.value)));const match=saved.docs.find(d=>d.data().studentId===s.id)||saved.docs.find(d=>d.id===s.id);if(match){const old=match.data();marksRecord={...marksRecord,...old,exams:old.exams||{}};}}
   catch(e){status("Could not load saved marks: "+e.message);return;}
   studentTitle.textContent=marksRecord.studentName+(marksRecord.admissionNo?" · "+marksRecord.admissionNo:"")+" · "+marksRecord.className;
   editor.classList.remove("hidden");renderMatrix();status("Student selected. Enter marks in the examination table.");
