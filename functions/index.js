@@ -168,21 +168,39 @@ exports.generateMonthlyFees = onSchedule({
       amount: Math.max(0, Number(x.amount || 0))
     }))].filter(x => x.amount > 0);
     if (!charges.length) continue;
-    const total = charges.reduce((sum, x) => sum + x.amount, 0);
     const id = studentId + "_" + year + "_" + month;
     const ref = db.collection("feeLedger").doc(id);
-    const existing = await ref.get();
-    if (existing.exists) continue;
-    batch.create(ref, {
-      studentId, className: studentSnap.data().className || "",
-      studentName: studentSnap.data().studentName || "",
-      academicYear: year, month, feeType: "monthly",
-      charges, amount: total, paidAmount: 0, balance: total,
-      status: "pending", createdAt: FieldValue.serverTimestamp(),
-      generatedBy: "monthly-scheduler"
+    const created = await db.runTransaction(async (tx) => {
+      const existing = await tx.get(ref);
+      if (existing.exists) return false;
+      const prior = await tx.get(db.collection("feeLedger").where("studentId", "==", studentId));
+      let carryForward = 0;
+      prior.forEach(oldDoc => {
+        const old = oldDoc.data();
+        if (Number(old.balance || 0) > 0 && String(old.month || "") < month) {
+          carryForward += Number(old.balance || 0);
+          tx.update(oldDoc.ref, {
+            originalOutstanding: Number(old.balance || 0),
+            balance: 0, status: "carried_forward", carriedInto: id,
+            updatedAt: FieldValue.serverTimestamp()
+          });
+        }
+      });
+      const monthlyTotal = charges.reduce((sum, x) => sum + x.amount, 0);
+      if (carryForward > 0) charges.push({type: "carry_forward", label: "Previous outstanding balance", amount: carryForward});
+      const total = monthlyTotal + carryForward;
+      tx.create(ref, {
+        studentId, className: studentSnap.data().className || "",
+        studentName: studentSnap.data().studentName || "",
+        academicYear: year, month, feeType: "monthly",
+        charges, amount: total, monthlyFeeAmount: monthlyTotal,
+        carriedForward: carryForward, paidAmount: 0, balance: total,
+        status: "pending", createdAt: FieldValue.serverTimestamp(),
+        generatedBy: "monthly-scheduler"
+      });
+      return true;
     });
-    count++;
+    if (created) count++;
   }
-  if (count) await batch.commit();
   console.log("Monthly fee generation completed", {month, year, created: count});
 });
