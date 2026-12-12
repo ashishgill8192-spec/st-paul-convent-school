@@ -64,6 +64,23 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Parent records are private. Parents can read only their own account profile.
+    match /parents/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Fee setup and ledger are writable only by the school administrator.
+    // Parent dashboard data is returned through the authenticated callable function,
+    // which filters every record against the parent's linked student IDs.
+    match /feeSettings/{id} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    match /feeLedger/{id} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
     match /inquiries/{id} {
       allow create: if id == request.resource.data.mobile
         && request.resource.data.keys().hasOnly([
