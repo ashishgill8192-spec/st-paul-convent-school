@@ -63,7 +63,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <a href="#admissions" data-section="admissions" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Admissions</a>
 <a href="#fees" data-section="fees" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Monthly Fee Structure</a>
 <a href="#fee-payment" data-section="fee-payment" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Pay Fees</a>
-<a href="#gallery" data-section="gallery" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Gallery</a>
+<a href="#parent-portal" data-section="parent-portal" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Parent Login</a>\n<a href="#gallery" data-section="gallery" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Gallery</a>
 <button type="button" id="installAppNav" class="nav-install" style="display:block!important;align-self:flex-start!important;margin:8px 6px!important;padding:7px 10px!important;font-size:13px!important">Install App</button>
 </div></details></nav>
 
@@ -76,7 +76,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <a class="quick-card" href="#admissions" data-section="admissions"><strong>Admissions</strong><small>Send an online admission enquiry</small><span class="card-arrow">Apply →</span></a>
 <a class="quick-card" href="#fees" data-section="fees"><strong>Fee Structure</strong><small>Check monthly class-wise fees</small><span class="card-arrow">View fees →</span></a>
 <a class="quick-card" href="#fee-payment" data-section="fee-payment"><strong>Pay School Fees</strong><small>UPI ID and payment QR code</small><span class="card-arrow">Pay fees →</span></a>
-<a class="quick-card" href="#gallery" data-section="gallery"><strong>School Gallery</strong><small>Photos and school activities</small><span class="card-arrow">View gallery →</span></a>
+<a class="quick-card" href="#parent-portal" data-section="parent-portal"><strong>Parent Login</strong><small>View your child's attendance, results and fees</small><span class="card-arrow">Parent Portal →</span></a>\n<a class="quick-card" href="#gallery" data-section="gallery"><strong>School Gallery</strong><small>Photos and school activities</small><span class="card-arrow">View gallery →</span></a>
 <a class="quick-card" href="#about" data-section="about"><strong>About School</strong><small>Our facilities and learning values</small><span class="card-arrow">Know more →</span></a>
 <div class="quick-card install-card"><strong>Install School App</strong><small>Add the school app to your phone home screen</small><button class="btn" id="installApp" type="button">Install App</button><span class="card-arrow">Quick access from your phone</span></div>
 </div>
@@ -143,6 +143,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 </div>
 <p class="hint">Please verify the school/merchant name and amount in your UPI app before confirming payment.</p>
 </section>
+<section id="parent-portal" hidden>
+<h2>Parent Portal</h2>
+<p>Login with the mobile number and password provided by the school.</p>
+<div id="parentLogin" class="admission-form">
+<label for="parentPhone">Registered mobile number</label><input id="parentPhone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="username">
+<label for="parentPassword">Password</label><input id="parentPassword" type="password" autocomplete="current-password">
+<button class="btn" id="parentLoginBtn" type="button">Parent Login</button>
+</div>
+<div id="parentDashboard" hidden>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 id="parentWelcome">Welcome</h3><button class="btn" id="parentLogout" type="button">Logout</button></div>
+<div id="parentPasswordChange" hidden class="admission-form"><h3>Change temporary password</h3><label for="parentNewPassword">New password (minimum 8 characters)</label><input id="parentNewPassword" type="password" minlength="8" autocomplete="new-password"><button class="btn" id="parentChangePasswordBtn" type="button">Update Password</button></div>
+<h3>My Children</h3><div id="parentChildren"></div>
+<h3>Attendance</h3><div id="parentAttendance"></div>
+<h3>Results</h3><div id="parentResults"></div>
+<h3>Fees & Payment History</h3><div id="parentFees"></div>
+</div>
+<p id="parentStatus" role="status" aria-live="polite"></p>
+</section>
 <section id="gallery" hidden><h2>School Gallery</h2><div id="galleryList" class="gallery"><p>Photos will appear here when published by the administrator.</p></div></section>
 
 </main>
@@ -188,7 +206,7 @@ feeClassSelect.addEventListener("change", () => {
   feePrompt.hidden = true;
 });
 </script>
-<script type="module" src="site.js?v=52"></script>
+<script type="module" src="site.js?v=52"></script>\n<script type="module" src="parent-portal.js?v=1"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
@@ -199,7 +217,7 @@ function returnToSchoolHome() {
   window.scrollTo({top:0,behavior:'smooth'});
 }
 window.showSchoolSection = function(id, fromBack = false) {
-  const allowedSections = new Set(["about","notices","admissions","fees","fee-payment","gallery","home-dashboard"]);
+  const allowedSections = new Set(["about","notices","admissions","fees","fee-payment","parent-portal","gallery","home-dashboard"]);
   if (!allowedSections.has(id)) return;
   const target = document.getElementById(id);
   if (!target) return;
