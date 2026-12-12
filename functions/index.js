@@ -118,13 +118,15 @@ exports.getParentDashboard = onCall({region: REGION}, async (request) => {
     const feeSnap = await db.collection("feeLedger").where("studentId", "==", id).orderBy("createdAt", "desc").limit(100).get();
     feeSnap.forEach(d => fees.push({id: d.id, ...d.data()}));
   }
-  if (ids.length) {
-    const attendanceSnap = await db.collection("attendance").orderBy("date", "desc").limit(500).get();
+  const classNames = [...new Set(students.map(s => s.className).filter(Boolean))];
+  for (const className of classNames) {
+    const attendanceSnap = await db.collection("attendance").where("className", "==", className).get();
     attendanceSnap.forEach(d => {
       const rows = (d.data().records || []).filter(row => ids.includes(row.studentId));
       rows.forEach(row => attendance.push({date: d.data().date, className: d.data().className, ...row}));
     });
   }
+  attendance.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   return {
     parentName: parent.parentName || "",
     mustChangePassword: parent.mustChangePassword === true,
@@ -149,9 +151,7 @@ exports.generateMonthlyFees = onSchedule({
   const now = new Date();
   const month = monthKey(now);
   const year = academicYear(now);
-  // Fee generation runs only during the April–March academic session.
-  const monthNumber = now.getMonth() + 1;
-  if (monthNumber < 4) return;
+  // All 12 months are included in the April–March academic session.
   const settings = await db.collection("feeSettings").where("active", "==", true).get();
   let count = 0;
   for (const settingDoc of settings.docs) {
