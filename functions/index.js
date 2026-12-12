@@ -167,7 +167,9 @@ exports.generateMonthlyFees = onSchedule({
       label: String(x.label || "Other recurring fee").slice(0, 100),
       amount: Math.max(0, Number(x.amount || 0))
     }))].filter(x => x.amount > 0);
-    if (!charges.length) continue;
+    const monthlyConcession = Math.min(tuition, Math.max(0, Number(setting.monthlyConcession || 0)));
+    if (monthlyConcession > 0) charges.push({type: "discount", label: "Monthly concession", amount: -monthlyConcession});
+    if (!charges.some(x => x.amount > 0)) continue;
     const id = studentId + "_" + year + "_" + month;
     const ref = db.collection("feeLedger").doc(id);
     const created = await db.runTransaction(async (tx) => {
