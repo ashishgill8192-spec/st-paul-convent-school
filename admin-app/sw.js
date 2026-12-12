@@ -1,4 +1,4 @@
-const CACHE="school-admin-pwa-v24";
+const CACHE="school-admin-pwa-v25";
 const SHELL=["./","./index.html","./manifest.webmanifest","./install.js","../admin-students.html","../admin-students.js","../attendance.html","../attendance.js","../firebase-config.js","../parent-admin.html","../parent-admin.js?v=1","../fees-admin.html","../fees-admin.js?v=1"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
