@@ -153,7 +153,6 @@ exports.generateMonthlyFees = onSchedule({
   const monthNumber = now.getMonth() + 1;
   if (monthNumber < 4) return;
   const settings = await db.collection("feeSettings").where("active", "==", true).get();
-  const batch = db.batch();
   let count = 0;
   for (const settingDoc of settings.docs) {
     const setting = settingDoc.data();
