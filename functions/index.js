@@ -86,9 +86,9 @@ exports.updateParentAccount = onCall({region: REGION}, async (request) => {
   }
   if (action === "resetPassword") {
     const password = temporaryPassword();
-    await auth.updateUser(uid, {password, disabled: false});
+    await auth.updateUser(uid, {password});
     await auth.revokeRefreshTokens(uid);
-    await ref.update({active: true, mustChangePassword: true, updatedAt: FieldValue.serverTimestamp(), updatedBy: request.auth.uid});
+    await ref.update({mustChangePassword: true, updatedAt: FieldValue.serverTimestamp(), updatedBy: request.auth.uid});
     return {temporaryPassword: password};
   }
   const studentIds = [...new Set((request.data.studentIds || []).map(String).filter(Boolean))];
@@ -112,7 +112,8 @@ exports.getParentDashboard = onCall({region: REGION}, async (request) => {
   for (const id of ids) {
     const studentSnap = await db.collection("students").doc(id).get();
     if (!studentSnap.exists || studentSnap.data().isDropped === true) continue;
-    students.push({id, ...studentSnap.data()});
+    const student = studentSnap.data();
+    students.push({id, studentName: student.studentName || "", admissionNo: student.admissionNo || "", className: student.className || "", section: student.section || "", dob: student.dob || "", fatherName: student.fatherName || "", motherName: student.motherName || ""});
     const marksSnap = await db.collection("examMarks").doc(id).get();
     if (marksSnap.exists) results.push({id, ...marksSnap.data()});
     const feeSnap = await db.collection("feeLedger").where("studentId", "==", id).orderBy("createdAt", "desc").limit(100).get();
