@@ -39,6 +39,8 @@ exports.createParentAccount = onCall({region: REGION}, async (request) => {
   const phone = normalizePhone(request.data.phone);
   const studentIds = [...new Set((request.data.studentIds || []).map(String).filter(Boolean))];
   const parentName = String(request.data.parentName || "").trim().slice(0, 100);
+  const password = String(request.data.password || "");
+  if (password.length < 8 || password.length > 128) throw new HttpsError("invalid-argument", "Parent password must be between 8 and 128 characters.");
   if (!parentName || !studentIds.length) throw new HttpsError("invalid-argument", "Parent name and at least one linked student are required.");
   if (studentIds.length > 10) throw new HttpsError("invalid-argument", "A maximum of 10 students can be linked to one parent account.");
 
@@ -50,12 +52,11 @@ exports.createParentAccount = onCall({region: REGION}, async (request) => {
   const existing = await db.collection("parents").where("phone", "==", phone).limit(1).get();
   if (!existing.empty) throw new HttpsError("already-exists", "A parent account already exists for this mobile number. Edit its linked students instead.");
 
-  const password = temporaryPassword();
   let user;
   try {
     user = await auth.createUser({email: parentEmail(phone), password, displayName: parentName, disabled: false});
     await db.collection("parents").doc(user.uid).set({
-      parentName, phone, studentIds, active: true, mustChangePassword: true,
+      parentName, phone, studentIds, active: true, mustChangePassword: false,
       createdAt: FieldValue.serverTimestamp(), createdBy: request.auth.uid,
       updatedAt: FieldValue.serverTimestamp()
     });
