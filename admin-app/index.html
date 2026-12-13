@@ -25,7 +25,7 @@ function toggleMenu(){menuItems.hidden=!menuItems.hidden;menuBtn.setAttribute('a
 let moduleOpen=false;
 function showHome(fromPop=false){closeMenu();frame.src='about:blank';box.style.display='none';home.style.display='block';moduleOpen=false;if(!fromPop){history.pushState({stpcHome:true},'',location.pathname);}window.scrollTo(0,0);}
 function renderModule(page,label){closeMenu();title.textContent=label||'Management';home.style.display='none';box.style.display='block';moduleOpen=true;frame.src=page;window.scrollTo(0,0);}
-function openModule(btn){closeMenu();if(btn.dataset.page?.includes('admin-students.html')){window.location.href=btn.dataset.page;return;}const page=btn.dataset.page;const label=btn.querySelector('b')?.textContent||btn.textContent.trim();history.pushState({stpcModule:true,page,label},'',location.pathname+'?module='+encodeURIComponent(page)+'&title='+encodeURIComponent(label));renderModule(page,label);}
+function openModule(btn){closeMenu();const page=btn.dataset.page;if(page){window.location.href=page;return;}}
 menuBtn.addEventListener('click',toggleMenu);
 document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>openModule(btn)));
 document.querySelectorAll('#menuItems [data-home]').forEach(btn=>btn.addEventListener('click',showHome));
