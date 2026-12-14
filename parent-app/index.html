@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b4a"><title>Parent App | St. Paul Convent School</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f3ed;color:#102b4a}header{background:#102b4a;color:white;padding:24px 18px;border-bottom:4px solid #c99b43}header h1{font-size:22px;margin:0 0 6px}header p{margin:0;color:#dce5ef}.wrap{max-width:760px;margin:22px auto;padding:0 14px}.card{background:white;border:1px solid #e7dfd1;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 5px 18px #102b4a0b}h2{margin:0 0 14px;font-size:21px}label{display:block;font-weight:700;margin:12px 0 6px}input{width:100%;padding:14px;border:1px solid #cfd7df;border-radius:9px;font:inherit}button{border:0;border-radius:9px;padding:14px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:#102b4a;color:white;width:100%;margin-top:16px}.secondary{background:#f3ead6;color:#8a5b13}.hidden{display:none!important}.status{background:#f3ead6;padding:13px;border-radius:9px;white-space:pre-wrap;margin:14px 0}.parent-child,.parent-row{border:1px solid #e5eaf0;border-radius:10px;padding:13px;margin:9px 0}.parent-child h3{margin:0 0 7px}.parent-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.parent-row small{display:block;color:#65768b;margin-top:5px}footer{text-align:center;color:#65768b;padding:24px}
+</style></head><body>
+<header><h1>St. Paul Convent School</h1><p>Parent App · Learn · Grow · Shine</p></header>
+<main class="wrap">
+<section id="parentLogin" class="card"><h2>Parent Login</h2><p>Login with the mobile number and password provided by the school.</p><label for="parentPhone">Registered mobile number</label><input id="parentPhone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="username"><label for="parentPassword">Password</label><input id="parentPassword" type="password" autocomplete="current-password"><button class="primary" id="parentLoginBtn" type="button">Login</button></section>
+<section id="parentDashboard" class="hidden">
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 id="parentWelcome">Welcome</h2><button class="secondary" id="parentLogout" type="button">Logout</button></div>
+<div id="parentPasswordChange" class="hidden"><h3>Change temporary password</h3><label for="parentNewPassword">New password (minimum 8 characters)</label><input id="parentNewPassword" type="password" minlength="8" autocomplete="new-password"><button class="primary" id="parentChangePasswordBtn" type="button">Update Password</button></div></div>
+<div class="card"><h2>My Children</h2><div id="parentChildren"></div></div>
+<div class="card"><h2>Attendance</h2><div id="parentAttendance"></div></div>
+<div class="card"><h2>Results</h2><div id="parentResults"></div></div>
+<div class="card"><h2>Fees & Payment History</h2><div id="parentFees"></div></div>
+</section><p id="parentStatus" class="status" role="status" aria-live="polite">Please login to continue.</p>
+</main><footer>St. Paul Convent School · Parent Access</footer>
+<script type="module" src="./parent-app.js?v=1"></script></body></html>
