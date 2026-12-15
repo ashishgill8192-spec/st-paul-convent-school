@@ -49,7 +49,7 @@ $("loginBtn").addEventListener("click",async()=>{
       "auth/network-request-failed":"Internet connection check karein.",
       "auth/operation-not-allowed":"Firebase Console mein Email/Password sign-in enable nahi hai."
     };
-    status("Login failed: "+(messages[e.code]||e.message||e.code||"Unknown error"));
+    status("Login failed ("+(e.code||"unknown")+"): "+(messages[e.code]||e.message||"Check Firebase Authentication email/password and authorized admin account."));
   }finally{btn.disabled=false;}
 });
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
