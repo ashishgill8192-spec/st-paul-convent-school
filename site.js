@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import { getFirestore, collection, getDocs, query, orderBy, setDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import { getFirestore, collection, getDocs, query, orderBy, setDoc, doc, serverTimestamp, where } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
@@ -141,7 +141,7 @@ async function loadGallery() {
 
 async function loadExamTimetable() {
   try {
-    const snap = await getDocs(query(collection(db, "examTimetables"), orderBy("startDate", "asc")));
+    const snap = await getDocs(query(collection(db, "examTimetables"), where("published", "==", true), orderBy("startDate", "asc")));
     examTimetable.replaceChildren();
     const published = snap.docs.map(d => ({id:d.id,...d.data()})).filter(x => x.published === true);
     if (!published.length) { examTimetable.textContent = "No examination timetable has been published yet."; return; }
