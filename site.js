@@ -6,9 +6,11 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const notices = document.querySelector("#noticeList");
 const gallery = document.querySelector("#galleryList");
+const examTimetable = document.querySelector("#examTimetableList");
 
 if (notices) loadNotices();
 if (gallery) loadGallery();
+if (examTimetable) loadExamTimetable();
 
 const admissionForm = document.querySelector("#admissionForm");
 if (admissionForm) {
@@ -134,4 +136,26 @@ async function loadGallery() {
       ? "The gallery is currently unavailable. The administrator must publish the Firebase read permissions."
       : "The gallery could not be loaded. Check your internet connection and try again.";
   }
+}
+
+
+async function loadExamTimetable() {
+  try {
+    const snap = await getDocs(query(collection(db, "examTimetables"), orderBy("startDate", "asc")));
+    examTimetable.replaceChildren();
+    const published = snap.docs.map(d => ({id:d.id,...d.data()})).filter(x => x.published === true);
+    if (!published.length) { examTimetable.textContent = "No examination timetable has been published yet."; return; }
+    published.forEach(x => {
+      const card = document.createElement("article"); card.className = "notice";
+      const h = document.createElement("h3"); h.textContent = x.examName || "Examination";
+      const p = document.createElement("p"); p.textContent = (x.className || "All Classes") + (x.academicYear ? " · " + x.academicYear : "");
+      const date = document.createElement("p"); date.textContent = "From " + (x.startDate || "—") + " to " + (x.endDate || "—");
+      const table = document.createElement("div"); table.style.overflowX = "auto";
+      const t = document.createElement("table"); t.style.width = "100%"; t.style.borderCollapse = "collapse";
+      const head = document.createElement("tr"); ["Date","Day","Subject","Time"].forEach(v=>{const th=document.createElement("th");th.textContent=v;th.style.textAlign="left";th.style.padding="9px";head.append(th);});
+      const thead=document.createElement("thead");thead.append(head);const body=document.createElement("tbody");
+      (Array.isArray(x.entries)?x.entries:[]).forEach(r=>{const tr=document.createElement("tr");[r.date,r.day,r.subject,r.time].forEach(v=>{const td=document.createElement("td");td.textContent=v||"—";td.style.padding="9px";td.style.borderTop="1px solid #ddd";tr.append(td);});body.append(tr);});
+      t.append(thead,body);table.append(t);card.append(h,p,date);if(x.instructions){const note=document.createElement("p");note.textContent=x.instructions;card.append(note);}card.append(table);examTimetable.append(card);
+    });
+  } catch (error) { examTimetable.textContent = error?.code === "permission-denied" ? "Exam timetable is not available. Please contact the school." : "Could not load the examination timetable."; }
 }
