@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#12345a"><title>Reports & Export | STPC Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:#172638;font-family:Arial,sans-serif}header{background:#12345a;color:white;padding:18px}header h1{margin:0 0 5px;font-size:22px}header p{margin:0;color:#d7e4f2;font-size:13px}.wrap{max-width:1000px;margin:18px auto;padding:0 14px}.card{background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:16px;margin:13px 0}h2{font-size:18px;margin:0 0 12px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#f5f8fb;border:1px solid #e0e7ef;border-radius:10px;padding:13px}.stat b{display:block;font-size:23px}.stat small{color:#64768b}.exports{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}button{border:0;border-radius:8px;padding:12px 14px;background:#164a7d;color:white;font-weight:700;cursor:pointer}.secondary{background:#e8eef5;color:#173b60}.status{padding:11px;background:#eef4fa;border-radius:8px;white-space:pre-wrap;font-size:13px}.hint{color:#64768b;font-size:13px;line-height:1.5}.hidden{display:none!important}label{display:block;font-size:13px;font-weight:700;margin:8px 0 5px}input{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;width:100%}@media(max-width:600px){.exports{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Reports & Export</h1><p>St. Paul Convent School · Admin only</p></header>
+<main class="wrap">
+<section id="login" class="card"><h2>Admin Login</h2><label for="email">Admin Gmail</label><input id="email" type="email" autocomplete="username"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn">Login</button></section>
+<div id="app" class="hidden">
+<section class="card"><button class="secondary" id="backBtn">← Admin Dashboard</button> <button class="secondary" id="refreshBtn">Refresh Reports</button><h2 style="margin-top:14px">School Summary</h2><div class="stats" id="stats"><div class="stat">Loading reports…</div></div><p class="hint">Counts and totals are calculated from records currently stored in Firestore. Dropped students are shown separately.</p></section>
+<section class="card"><h2>Export Reports</h2><p class="hint">Download CSV files that open in Microsoft Excel, Google Sheets and other spreadsheet apps. Exports contain the records currently saved in the school database.</p><div class="exports">
+<button data-export="students">Export Student Records</button>
+<button data-export="fees">Export Fees Ledger</button>
+<button data-export="attendance">Export Attendance</button>
+<button data-export="results">Export Exam Results</button>
+<button data-export="enquiries">Export Admission Enquiries</button>
+<button data-export="summary">Export School Summary</button>
+</div></section>
+</div>
+<p id="status" class="status" role="status" aria-live="polite">Please sign in with the authorized administrator account.</p>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {getFirestore,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {firebaseConfig} from "./firebase-config.js";
+const app=initializeApp(firebaseConfig,"stpc-reports"),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),ADMIN_UID="NgCYxYpuhYhsuu9Nb7rz4GpMRwr1";
+const status=m=>$("status").textContent=m;
+let data={students:[],fees:[],attendance:[],results:[],enquiries:[]};
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+function download(rows,name){const csv=rows.map(r=>r.map(csvCell).join(",")).join("\r\n");const url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function showStats(){const active=data.students.filter(x=>x.isDropped!==true),dropped=data.students.length-active.length,paid=data.fees.reduce((s,x)=>s+Number(x.paidAmount||0),0),due=data.fees.reduce((s,x)=>s+Number(x.balance||0),0),present=data.attendance.reduce((s,x)=>s+(x.records||[]).filter(r=>r.status==="Present").length,0),absent=data.attendance.reduce((s,x)=>s+(x.records||[]).filter(r=>r.status==="Absent").length,0);const cards=[["Active Students",active.length],["Dropped Students",dropped],["Admission Enquiries",data.enquiries.length],["Saved Exam Results",data.results.length],["Fee Amount Collected",money(paid)],["Outstanding Fees",money(due)],["Attendance Registers",data.attendance.length],["Present Entries",present+" · Absent "+absent]];$("stats").replaceChildren();cards.forEach(([label,value])=>{const el=document.createElement("div");el.className="stat";const b=document.createElement("b");b.textContent=value;const small=document.createElement("small");small.textContent=label;el.append(b,small);$("stats").append(el);});}
+async function load(){status("Loading school reports…");try{const names=["students","feeLedger","attendance","examMarks","inquiries"],keys=["students","fees","attendance","results","enquiries"];const snaps=await Promise.all(names.map(n=>getDocs(collection(db,n))));keys.forEach((k,i)=>data[k]=snaps[i].docs.map(d=>({id:d.id,...d.data()})));showStats();status("Reports refreshed successfully.");}catch(e){status("Could not load all reports: "+e.message+". Check that Firestore rules allow admin access.");}}
+function exportStudents(){const fields=["Admission No.","Student Name","Class","Section","Date of Birth","Gender","Admission Date","Parent Mobile","Father Name","Mother Name","Address","Status"];download([fields,...data.students.map(x=>[x.admissionNo,x.studentName,x.className,x.section,x.dob,x.gender,x.admissionDate,x.guardianMobile,x.fatherName,x.motherName,x.address,x.isDropped===true?"Dropped":"Active"])],"STPC-student-records.csv");}
+function exportFees(){download([["Student Name","Admission No.","Class","Academic Year","Month","Fee Type","Description","Amount","Discount","Paid Amount","Balance","Status","Last Payment Date"],...data.fees.map(x=>{const s=data.students.find(y=>y.id===x.studentId)||{};return[x.studentName||s.studentName,x.admissionNo||s.admissionNo,x.className,x.academicYear,x.month,x.feeType,x.description,x.amount,x.discount,x.paidAmount,x.balance,x.status,x.lastPaymentDate];})],"STPC-fees-ledger.csv");}
+function exportAttendance(){download([["Date","Class","Total Students","Present","Absent","Late","Leave"],...data.attendance.map(x=>{const c=x.summary||{};return[x.date,x.className,x.total??(x.records||[]).length,c.Present||0,c.Absent||0,c.Late||0,c.Leave||0];})],"STPC-attendance.csv");}
+function exportResults(){download([["Student Name","Admission No.","Class","UT 1","UT 2","Half Yearly","Final Examination","Annual Total","Annual Maximum","Annual Percentage"],...data.results.map(x=>{const c=x.calculation||{},e=x.exams||{};return[x.studentName,x.admissionNo,x.className,JSON.stringify(e["UT 1"]||{}),JSON.stringify(e["UT 2"]||{}),JSON.stringify(e["Half Yearly"]||{}),JSON.stringify(e["Final Examination"]||{}),c.annualTotal,c.annualMaximum,c.annualPercentage];})],"STPC-exam-results.csv");}
+function exportEnquiries(){download([["Student Name","Date of Birth","Class Applying","Parent Name","Mobile","Previous School","Address"],...data.enquiries.map(x=>[x.studentName,x.dob,x.classApplying,x.parentName,x.mobile,x.previousSchool,x.address])],"STPC-admission-enquiries.csv");}
+function exportSummary(){const active=data.students.filter(x=>x.isDropped!==true),paid=data.fees.reduce((s,x)=>s+Number(x.paidAmount||0),0),due=data.fees.reduce((s,x)=>s+Number(x.balance||0),0);download([["Metric","Value"],["Active Students",active.length],["Dropped Students",data.students.length-active.length],["Admission Enquiries",data.enquiries.length],["Exam Result Records",data.results.length],["Fee Collected",paid],["Outstanding Fees",due],["Attendance Registers",data.attendance.length]],"STPC-school-summary.csv");}
+const exporters={students:exportStudents,fees:exportFees,attendance:exportAttendance,results:exportResults,enquiries:exportEnquiries,summary:exportSummary};
+document.querySelectorAll("[data-export]").forEach(b=>b.onclick=()=>{if(!data.students.length&&!data.fees.length&&!data.attendance.length&&!data.results.length&&!data.enquiries.length)return status("Refresh reports before exporting.");exporters[b.dataset.export]();status("Export downloaded: "+b.textContent+".");});
+$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){status("Login failed: "+e.message);}};
+$("password").onkeydown=e=>{if(e.key==="Enter")$("loginBtn").click();};
+$("backBtn").onclick=()=>location.href="./admin-app/";$("refreshBtn").onclick=load;
+onAuthStateChanged(auth,async user=>{if(!user){$("app").classList.add("hidden");$("login").classList.remove("hidden");return;}if(user.uid!==ADMIN_UID){await signOut(auth);status("Access denied. Only the authorized administrator can open reports.");return;}$("login").classList.add("hidden");$("app").classList.remove("hidden");await load();});
+</script></body></html>
