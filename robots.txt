@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ashishgill8192-spec.github.io/st-paul-convent-school/sitemap.xml
