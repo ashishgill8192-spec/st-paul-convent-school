@@ -47,7 +47,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    match /examTimetables/{id} {\n      allow read: if resource.data.published == true || isAdmin();\n      allow create, update, delete: if isAdmin();\n    }\n\n    match /exams/{id} {
+    match /examTimetables/{id} {\n      allow read: if resource.data.published == true || isAdmin();\n      allow create, update, delete: if isAdmin();\n    }\n\n    match /appSettings/{id} {\n      allow read: if isAdmin();\n      allow create, update, delete: if isAdmin();\n    }\n\n    match /exams/{id} {
       allow read: if isAdmin() || isActiveTeacher();
       allow create, update, delete: if isAdmin();
     }
