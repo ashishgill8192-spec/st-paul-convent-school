@@ -9,7 +9,16 @@ const $=id=>document.getElementById(id),status=m=>$("status").textContent=m;
 const createParent=httpsCallable(functions,"createParentAccount"),updateParent=httpsCallable(functions,"updateParentAccount");
 let students=[];
 function renderStudents(){const term=($("studentSearch").value||"").trim().toLowerCase();const chosen=new Set(selected());const filtered=students.filter(s=>[s.studentName,s.admissionNo,s.className,s.section].some(v=>String(v||"").toLowerCase().includes(term)));const root=$("studentOptions");root.replaceChildren();filtered.forEach(s=>{const label=document.createElement("label"),i=document.createElement("input"),span=document.createElement("span");i.type="checkbox";i.value=s.id;i.checked=chosen.has(s.id);i.addEventListener("change",updateSelectedCount);span.textContent=(s.studentName||"Student")+" · "+(s.admissionNo||"")+" · "+(s.className||"");label.append(i,span);root.append(label);});if(!filtered.length)root.textContent="No matching students found.";updateSelectedCount();}
-function updateSelectedCount(){$("selectedCount").textContent=selected().length+" students selected";}
+function updateSelectedCount(){
+ const ids=selected();$("selectedCount").textContent=ids.length+" students selected";
+ const linked=students.filter(s=>ids.includes(s.id));
+ if(!linked.length)return;
+ const names=[...new Set(linked.map(s=>String(s.fatherName||s.motherName||"").trim()).filter(Boolean))];
+ const phones=[...new Set(linked.map(s=>String(s.guardianMobile||"").replace(/\\D/g,"")).filter(Boolean))];
+ $("parentName").value=names.length===1?names[0]:"";
+ $("phone").value=phones.length===1?phones[0]:"";
+ if(names.length>1||phones.length>1)status("Selected children have different parent details. Select children from the same parent, or enter the correct details manually.");
+}
 $("studentSearch").addEventListener("input",renderStudents);
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){status("Login failed: "+e.message);}};
 $("password").onkeydown=e=>{if(e.key==="Enter")$("loginBtn").click();};
