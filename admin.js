@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc,query,orderBy,serverTimestamp,setDoc} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+import {getFirestore,collection,addDoc,getDocs,deleteDoc,doc,query,orderBy,serverTimestamp,setDoc,updateDoc} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 import {firebaseConfig} from "./firebase-config.js";
 
 const CLOUDINARY_CLOUD_NAME="lp8251sr";
@@ -93,16 +93,32 @@ async function loadInquiries(){
   const root=$("inquiryAdmin");root.replaceChildren();
   try{
     const snap=await getDocs(query(collection(db,"inquiries"),orderBy("createdAt","desc")));
-    if(snap.empty){root.textContent="No admission enquiries received yet.";return;}
-    snap.forEach(d=>{
-      const x=d.data(),el=document.createElement("div");el.className="item";
-      const title=document.createElement("b");title.textContent=(x.studentName||"Student")+" — "+(x.classApplying||"Class not selected");
-      const details=document.createElement("p");details.style.whiteSpace="pre-wrap";
-      details.textContent="Parent: "+(x.parentName||"")+"\nDOB: "+(x.dob||"")+"\nMobile: "+(x.mobile||"")+"\nPrevious school: "+(x.previousSchool||"Not provided")+"\nAddress: "+(x.address||"");
-      const date=document.createElement("small");date.textContent=x.createdAt?.toDate?x.createdAt.toDate().toLocaleString("en-IN"):"";
-      el.append(title,details,date);root.append(el);
-    });
-  }catch(e){root.textContent="Could not load enquiries: "+e.message;}
+    const pending=[],done=[];
+    snap.forEach(d=>{const item={id:d.id,...d.data()};(item.status==="done"?done:pending).push(item);});
+    const tabs=document.createElement("div");tabs.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px";
+    const pendingBtn=document.createElement("button"),doneBtn=document.createElement("button");
+    pendingBtn.textContent="Pending ("+pending.length+")";doneBtn.textContent="Done ("+done.length+")";
+    const pendingBox=document.createElement("div"),doneBox=document.createElement("div");
+    pendingBtn.onclick=()=>{pendingBox.hidden=false;doneBox.hidden=true;pendingBtn.disabled=true;doneBtn.disabled=false;};
+    doneBtn.onclick=()=>{pendingBox.hidden=true;doneBox.hidden=false;pendingBtn.disabled=false;doneBtn.disabled=true;};
+    tabs.append(pendingBtn,doneBtn);root.append(tabs,pendingBox,doneBox);doneBox.hidden=true;doneBtn.disabled=false;pendingBtn.disabled=true;
+    function render(items,box,isDone){
+      if(!items.length){box.textContent=isDone?"No completed enquiries.":"No pending enquiries.";return;}
+      items.forEach(x=>{
+        const el=document.createElement("div");el.className="item";
+        const title=document.createElement("b");title.textContent=(x.studentName||"Student")+" — "+(x.classApplying||"Class not selected");
+        const details=document.createElement("p");details.style.whiteSpace="pre-wrap";
+        details.textContent="Parent: "+(x.parentName||"")+"\nDOB: "+(x.dob||"")+"\nMobile: "+(x.mobile||"")+"\nPrevious school: "+(x.previousSchool||"Not provided")+"\nAddress: "+(x.address||"");
+        const date=document.createElement("small");date.textContent=x.createdAt?.toDate?x.createdAt.toDate().toLocaleString("en-IN"):"";
+        const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+        const doneBtn=document.createElement("button");doneBtn.textContent=isDone?"Move to Pending":"Mark as Done";doneBtn.onclick=async()=>{try{await updateDoc(doc(db,"inquiries",x.id),{status:isDone?"pending":"done",completedAt:isDone?null:serverTimestamp(),completedBy:isDone?null:auth.currentUser.uid});status(isDone?"Enquiry moved to Pending.":"Enquiry marked Done.");await loadInquiries();}catch(e){status("Could not update enquiry: "+e.message);}};
+        const remove=document.createElement("button");remove.className="danger";remove.textContent="Remove Enquiry";remove.onclick=async()=>{if(confirm("Permanently remove this enquiry?")){try{await deleteDoc(doc(db,"inquiries",x.id));status("Enquiry removed.");await loadInquiries();}catch(e){status("Could not remove enquiry: "+e.message);}}};
+        actions.append(doneBtn,remove);el.append(title,details,date,actions);box.append(el);
+      });
+    }
+    render(pending,pendingBox,false);render(done,doneBox,true);
+    status(pending.length+" pending · "+done.length+" done enquiries.");
+  }catch(e){root.textContent="Could not load enquiries: "+e.message;status("Enquiry panel error: "+e.message);}
 }
 async function loadList(name,target){
   const root=$(target);root.replaceChildren();
