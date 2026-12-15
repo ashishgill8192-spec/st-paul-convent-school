@@ -140,24 +140,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 </div>
 <p class="hint">Please verify the school/merchant name and amount in your UPI app before confirming payment.</p>
 </section>
-<section id="parent-portal" hidden>
-<h2>Parent Portal</h2>
-<p>Login with the mobile number and password provided by the school.</p>
-<div id="parentLogin" class="admission-form">
-<label for="parentPhone">Registered mobile number</label><input id="parentPhone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="username">
-<label for="parentPassword">Password</label><input id="parentPassword" type="password" autocomplete="current-password">
-<button class="btn" id="parentLoginBtn" type="button">Parent Login</button>
-</div>
-<div id="parentDashboard" hidden>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 id="parentWelcome">Welcome</h3><button class="btn" id="parentLogout" type="button">Logout</button></div>
-<div id="parentPasswordChange" hidden class="admission-form"><h3>Change temporary password</h3><label for="parentNewPassword">New password (minimum 8 characters)</label><input id="parentNewPassword" type="password" minlength="8" autocomplete="new-password"><button class="btn" id="parentChangePasswordBtn" type="button">Update Password</button></div>
-<h3>My Children</h3><div id="parentChildren"></div>
-<h3>Attendance</h3><div id="parentAttendance"></div>
-<h3>Results</h3><div id="parentResults"></div>
-<h3>Fees & Payment History</h3><div id="parentFees"></div>
-</div>
-<p id="parentStatus" role="status" aria-live="polite"></p>
-</section>
 <section id="gallery" hidden><h2>School Gallery</h2><div id="galleryList" class="gallery"><p>Photos will appear here when published by the administrator.</p></div></section>
 
 </main>
@@ -204,7 +186,6 @@ feeClassSelect.addEventListener("change", () => {
 });
 </script>
 <script type="module" src="site.js?v=52"></script>
-<script type="module" src="parent-portal.js?v=1"></script>
 <script>
 function returnToSchoolHome() {
   document.querySelectorAll('main section').forEach(section => section.hidden = true);
@@ -215,7 +196,7 @@ function returnToSchoolHome() {
   window.scrollTo({top:0,behavior:'smooth'});
 }
 window.showSchoolSection = function(id, fromBack = false) {
-  const allowedSections = new Set(["about","notices","admissions","fees","fee-payment","parent-portal","gallery","home-dashboard"]);
+  const allowedSections = new Set(["about","notices","admissions","fees","fee-payment","gallery","home-dashboard"]);
   if (!allowedSections.has(id)) return;
   const target = document.getElementById(id);
   if (!target) return;
