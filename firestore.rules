@@ -114,7 +114,7 @@ service cloud.firestore {
         && request.resource.data.address.size() <= 500
         && request.resource.data.createdAt == request.time;
       allow read, delete: if isAdmin();
-      allow update: if false;
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "completedAt", "completedBy"]);
     }
   }
 }
