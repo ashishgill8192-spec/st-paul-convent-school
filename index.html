@@ -59,6 +59,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 </summary>
 <div style="display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:8px 0 4px 46px!important">
 <a href="#about" data-section="about" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">About</a>
+<a href="#exam-timetable" data-section="exam-timetable" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Exam Time Table</a>
 <a href="#notices" data-section="notices" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Notices</a>
 <a href="#fees" data-section="fees" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Monthly Fee Structure</a>
 <a href="#fee-payment" data-section="fee-payment" style="display:block!important;width:100%!important;color:#fff!important;font-size:14px!important;font-weight:600!important;text-decoration:none!important;padding:8px 6px!important;line-height:1.35!important;border-bottom:1px solid #ffffff25!important">Pay Fees</a>
@@ -70,6 +71,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 <section id="home-dashboard" class="home-dashboard">
 <div class="home-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>What are you looking for?</h2></div><span class="home-mark">✦</span></div>
 <div class="quick-grid">
+<a class="quick-card" href="#exam-timetable" data-section="exam-timetable"><strong>Exam Time Table</strong><small>View published examination schedule</small><span class="card-arrow">View timetable →</span></a>
 <a class="quick-card" href="#notices" data-section="notices"><strong>Latest Notices</strong><small>School updates & announcements</small><span class="card-arrow">Explore →</span></a>
 <a class="quick-card" href="#fees" data-section="fees"><strong>Fee Structure</strong><small>Check monthly class-wise fees</small><span class="card-arrow">View fees →</span></a>
 <a class="quick-card" href="#fee-payment" data-section="fee-payment"><strong>Pay School Fees</strong><small>UPI ID and payment QR code</small><span class="card-arrow">Pay fees →</span></a>
@@ -140,6 +142,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSchoolLogo();})
 </div>
 <p class="hint">Please verify the school/merchant name and amount in your UPI app before confirming payment.</p>
 </section>
+<section id="exam-timetable" hidden><h2>Examination Time Table</h2><p>Published examination schedules for parents and students.</p><div id="examTimetableList"><p>Loading examination timetable…</p></div></section>
 <section id="gallery" hidden><h2>School Gallery</h2><div id="galleryList" class="gallery"><p>Photos will appear here when published by the administrator.</p></div></section>
 
 </main>
@@ -196,7 +199,7 @@ function returnToSchoolHome() {
   window.scrollTo({top:0,behavior:'smooth'});
 }
 window.showSchoolSection = function(id, fromBack = false) {
-  const allowedSections = new Set(["about","notices","admissions","fees","fee-payment","gallery","home-dashboard"]);
+  const allowedSections = new Set(["about","notices","admissions","fees","fee-payment","gallery","exam-timetable","home-dashboard"]);
   if (!allowedSections.has(id)) return;
   const target = document.getElementById(id);
   if (!target) return;
